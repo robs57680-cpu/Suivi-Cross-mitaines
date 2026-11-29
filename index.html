@@ -5274,7 +5274,7 @@ function makeDb(fdb){
 
 (function(){
 'use strict';
-const APP_VERSION='2026-11-29.4';
+const APP_VERSION='2026-11-29.5';
 
 /* ---------- utilitaires ---------- */
 const $=(s)=>document.querySelector(s);
@@ -10741,8 +10741,8 @@ function sxRow(kind,content,opt){
 /* ---------- explication automatique des parties Force et Renfo (sans IA, d'après la séance) ----------
    Bouton « Voir l'explication » (plus petit que celui du metcon) : ce qu'il faut faire, la méthode, son utilité, les points d'attention. */
 const FM_EXPL={
-  pw3:['Après l’échauffement et les séries prévues, tu fais **1** seule série « à fond » à la charge indiquée : le maximum de reps propres.','Progresser en force tout en mesurant tes progrès à chaque séance.','« À fond » veut dire des reps propres : arrête-toi **1** à **2** reps avant l’échec, dès que la technique se dégrade.'],
-  p531:['Séries à pourcentages qui montent de semaine en semaine (**5**, **3** puis **5/3/1** reps). La dernière série est notée « + » : autant de reps propres que possible. Une semaine allégée termine le cycle.','Une progression lente mais régulière, qui dure des mois sans t’épuiser.','La série « + » reste propre, jamais jusqu’à l’échec. Respecte la semaine allégée : c’est elle qui te fait progresser ensuite.'],
+  pw3:['Commence par une montée en charge progressive pour t’échauffer : quelques séries de peu de reps, en ajoutant du poids à chaque série, jusqu’à la charge du jour. Ensuite, tu fais **1** seule série à cette charge : le maximum de reps, jusqu’à l’échec.','Progresser en force tout en mesurant tes progrès : ton nombre de reps sur la dernière série montre d’une séance à l’autre si tu as progressé.','Les séries de montée servent seulement à t’échauffer : ne te fatigue pas dessus, garde toute ton énergie pour la dernière série. L’échec, c’est quand la rep suivante ne passe plus proprement : arrête-toi là. Au squat et au développé couché, utilise le rack de sécurité ou un pareur.'],
+  p531:['Commence par une montée en charge progressive pour t’échauffer, puis fais les séries à pourcentages prévues (**5**, **3** puis **5/3/1** reps selon la semaine). La dernière série est notée « + » : le maximum de reps, jusqu’à l’échec. Une semaine allégée termine le cycle.','Une progression lente mais régulière, qui dure des mois sans t’épuiser.','Les séries de montée servent seulement à t’échauffer : garde ton énergie pour la série « + ». L’échec, c’est quand la rep suivante ne passe plus proprement : arrête-toi là, avec le rack de sécurité ou un pareur. Respecte la semaine allégée : c’est elle qui te fait progresser ensuite.'],
   m1:['Le volume augmente d’une vague à l’autre : **3** séries de **3** reps, puis **4** de **4**, puis **5** de **5** (selon la séance du jour).','Habituer ton corps à faire plus de travail à une charge donnée : c’est la base de la force et du muscle.','Garde la même charge propre sur toutes les séries. Si la barre ralentit beaucoup, ne monte pas la charge.'],
   m2:['Les reps baissent à chaque série pendant que la charge monte, jusqu’à une série lourde.','Apprendre à manier des charges lourdes et développer ta force maximale.','Monte la charge par petits sauts. La dernière série est lourde mais maîtrisée : utilise le rack de sécurité ou un pareur.'],
   prampe:['Tu montes par paliers vers la charge la plus lourde du jour, avec peu de reps par palier.','Approcher ou tester ton max en fin de cycle.','Petits sauts de charge. Arrête la montée dès que la technique se dégrade, et sache lâcher la barre en sécurité.'],
