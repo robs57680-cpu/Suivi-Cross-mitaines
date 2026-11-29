@@ -3261,6 +3261,8 @@ body:has(.stack.sx)::before{opacity:0}
 .sx-bulb{display:inline-grid;color:#FFC83C;transform-origin:50% 88%;animation:sxWig 2.4s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(255,200,60,.65))}
 .sx-bulb .sx-i{width:28px;height:28px}
 .sx-bulb.on{animation:none}
+.sx-xbtn.sx-xsm{width:auto;justify-self:start;align-self:flex-start;min-height:40px;padding:0 16px;gap:8px;font-size:15px;border-radius:12px}
+.sx-xbtn.sx-xsm .sx-bulb .sx-i{width:20px;height:20px}
 @keyframes sxWig{0%,58%,100%{transform:rotate(0) scale(1)}62%{transform:rotate(-17deg) scale(1.1)}68%{transform:rotate(15deg) scale(1.1)}74%{transform:rotate(-11deg) scale(1.06)}80%{transform:rotate(7deg)}86%{transform:rotate(-3deg)}}
 /* niveaux */
 .stack.sx .sx-pb .levels{gap:12px}
@@ -5272,7 +5274,7 @@ function makeDb(fdb){
 
 (function(){
 'use strict';
-const APP_VERSION='2026-11-29.3';
+const APP_VERSION='2026-11-29.4';
 
 /* ---------- utilitaires ---------- */
 const $=(s)=>document.querySelector(s);
@@ -9457,7 +9459,7 @@ function openTimer(w,date,m,lvIdx,psLv){
     /* look sombre de « Entrer mes résultats » : en-tête (état + temps), carte « Ton score » (avec l'assistant), carte des temps au tour */
     {
       const hero=h('div',{class:'tm-hero'}),card=h('section',{class:'tm-card'},h('div',{class:'tm-ch'},sxIco('watch'),h('h3',{},'Ton score'))),lapC=h('section',{class:'tm-card tm-lapc'});
-      card.append(h('button',{type:'button',class:'btn wz-open',id:'tm-wz',onclick:()=>openScoreWizard(m,{},res=>{
+      card.append(h('button',{type:'button',class:'btn wz-open',id:'tm-wz',onclick:()=>openScoreWizard(m,(!psLv&&Number.isInteger(lvIdx))?{level:lvIdx}:{},res=>{
         if(fmt==='FT'){st.res.cap=!!res.capped;if(!res.capped){const v=parseTime(res.score);if(v!==null)st.adj=dur?Math.min(v,dur):v;}}
         st.wzLv=res.lv||null;delete res.lv;st.wzPre=res;showDone();toast('Score rempli ✓ Vérifie-le, puis enregistre.');})},'🤖 M’aider à entrer mon score'));
       [...mid.children].forEach(k=>{
@@ -10735,13 +10737,69 @@ function sxRow(kind,content,opt){
   content.classList.add('sx-mv');
   return h('li',{class:'sx-r'+(r.num?'':' nonum')},k,r.num?h('span',{class:'sx-n'},r.num):null,h('div',{class:'sx-tx'},content,r.sub?h('div',{class:'sx-note'},r.sub):null));
 }
-/* bouton « Voir l'explication » : l'ampoule gigote ; un appui ouvre une fenêtre qu'on ferme ensuite */
-function explainCard(p,date){
-  return h('button',{type:'button',class:'sx-xbtn',id:'mx-'+(date||'')+'-'+(p.label||''),'aria-haspopup':'dialog',onclick:e=>openExplain(p,e.currentTarget)},h('span',{class:'sx-bulb'},sxIco('bulb')),h('span',{},'Voir l’explication'));
+
+/* ---------- explication automatique des parties Force et Renfo (sans IA, d'après la séance) ----------
+   Bouton « Voir l'explication » (plus petit que celui du metcon) : ce qu'il faut faire, la méthode, son utilité, les points d'attention. */
+const FM_EXPL={
+  pw3:['Après l’échauffement et les séries prévues, tu fais **1** seule série « à fond » à la charge indiquée : le maximum de reps propres.','Progresser en force tout en mesurant tes progrès à chaque séance.','« À fond » veut dire des reps propres : arrête-toi **1** à **2** reps avant l’échec, dès que la technique se dégrade.'],
+  p531:['Séries à pourcentages qui montent de semaine en semaine (**5**, **3** puis **5/3/1** reps). La dernière série est notée « + » : autant de reps propres que possible. Une semaine allégée termine le cycle.','Une progression lente mais régulière, qui dure des mois sans t’épuiser.','La série « + » reste propre, jamais jusqu’à l’échec. Respecte la semaine allégée : c’est elle qui te fait progresser ensuite.'],
+  m1:['Le volume augmente d’une vague à l’autre : **3** séries de **3** reps, puis **4** de **4**, puis **5** de **5** (selon la séance du jour).','Habituer ton corps à faire plus de travail à une charge donnée : c’est la base de la force et du muscle.','Garde la même charge propre sur toutes les séries. Si la barre ralentit beaucoup, ne monte pas la charge.'],
+  m2:['Les reps baissent à chaque série pendant que la charge monte, jusqu’à une série lourde.','Apprendre à manier des charges lourdes et développer ta force maximale.','Monte la charge par petits sauts. La dernière série est lourde mais maîtrisée : utilise le rack de sécurité ou un pareur.'],
+  prampe:['Tu montes par paliers vers la charge la plus lourde du jour, avec peu de reps par palier.','Approcher ou tester ton max en fin de cycle.','Petits sauts de charge. Arrête la montée dès que la technique se dégrade, et sache lâcher la barre en sécurité.'],
+  p5x5:['**5** séries de **5** reps à la même charge. D’une séance à l’autre, seule la charge augmente.','Une méthode simple pour gagner en force régulièrement.','Les **5** séries doivent passer avec la même technique. Si tu en rates une, garde la même charge la prochaine fois.'],
+  ptop:['Après l’échauffement, **1** série lourde (le « top set »), puis quelques séries plus légères, environ **-10 %** (les « back-off »).','La série lourde développe la force, les back-off ajoutent du volume sans trop de fatigue.','Le top set est lourd mais propre. Baisse vraiment la charge pour les back-off.'],
+  ppause:['À chaque rep, tu marques un arrêt de **1** à **3 s** en bas du mouvement, sans rebond, puis tu remontes.','Renforcer le passage le plus difficile (la sortie du bas) et ta stabilité.','Reste gainé pendant la pause, sans te relâcher. Les charges sont plus légères que d’habitude, c’est normal.'],
+  ptempo:['Descente lente et contrôlée (souvent **3** à **5 s**), puis remontée normale.','Travailler le contrôle, la technique, et renforcer muscles et tendons.','Compte vraiment le tempo. Prends une charge plus légère et respire à chaque rep.'],
+  pvit:['Charges légères à moyennes, peu de reps, et chaque rep le plus vite possible.','Développer ton explosivité et la vitesse de barre.','Arrête la série si la barre ralentit. Récupère bien entre les séries : la vitesse demande de la fraîcheur.'],
+  pclu:['Chaque série est coupée en mini-blocs de reps, séparés par **15** à **20 s** de repos (barre posée).','Faire plus de reps à une charge lourde qu’en une seule série, en gardant une bonne technique.','Respecte les **15-20 s** au chrono, pas plus. Récupère complètement entre deux séries entières.'],
+  ppyr:['Les reps baissent série après série pendant que la charge monte.','Monter progressivement vers une charge lourde tout en gardant du volume.','Monte la charge seulement si la série précédente était propre.'],
+  pemom:['Au début de chaque minute, tu fais tes reps (souvent **2**), puis tu récupères jusqu’à la minute suivante.','Répéter des reps de qualité sous une légère fatigue et travailler la technique.','Chaque rep doit être parfaite. Si tu ne termines plus dans la minute, baisse la charge.']
+};
+const FM_GEN=['Tu fais les séries indiquées avec la charge demandée, avec une vraie récup entre les séries.','Développer ta force : soulever plus lourd, avec une technique solide.','Échauffe-toi progressivement. La technique passe avant la charge : arrête une série si le mouvement se dégrade.'];
+const xpBold=t=>String(t).replace(/\d+(?:[.,]\d+)?(?:\s*[x×]\s*\d+(?:[.,]\d+)?)*(?:\s*(?:%|kg|sec\b|s\b|min\b|m\b|reps?\b))?/g,x=>'**'+x.trim()+'**'+(/\s$/.test(x)?' ':''));
+function autoExplain(p){
+  const out=[];
+  const lines=String(p.content||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{try{return tagShow(x);}catch(e){return x;}});
+  const rest=Number(p.restSec)>0?Number(p.restSec):0;
+  if(p.kind==='force'){
+    /* méthode importée du planificateur (p.meth) : ses méthodes de base ont leur explication ; une méthode créée dans le planificateur est reconnue par son nom, sinon sa description sert de consigne */
+    const m=forceMethodOf(p);
+    let mid=m&&FM_EXPL[m.id]?m.id:null;
+    if(m&&!mid){const c=FORCE_METH.find(x=>x[3]&&x[3].test(FM_NORM(m.name)));if(c)mid=c[0];}
+    const own=m&&!mid&&m.paras[0]?[m.paras[0],FM_GEN[1],FM_GEN[2]]:null;
+    const d=(mid&&FM_EXPL[mid])||own||FM_GEN;
+    out.push('📋 Ce qu’il faut faire'+(p.movement?' ('+p.movement+')':'')+' : '+d[0]);
+    if(lines.length)out.push('🏋️ Au programme : '+lines.map(xpBold).join(' · ')+'.');
+    if(rest)out.push('⏱️ Récup : **'+mmss(rest)+'** entre les séries (le chrono de récup est sur la carte).');
+    if(m)out.push('🧠 La méthode : '+m.name+(own?'.':'. '+(m.paras[0]||'')));
+    out.push('🎯 À quoi ça sert : '+d[1]);
+    const att=[d[2]];
+    if(m&&m.tm)att.push('Les pourcentages se calculent sur ton TM (environ **90 %** de ton 1RM), pas sur ton 1RM.');
+    if(isWeightedPull(p))att.push('Tractions lestées : le pourcentage porte sur la charge totale (poids de corps + lest).');
+    out.push('⚠️ Attention : '+att.join(' '));
+  }else{
+    const em=p.format==='EMOM',ss=isSuperset(p),sl=setLines(p,1)||[],hold=sl.some(x=>x.hold);
+    let todo;
+    if(em){const n=emomIv(p),dur=metDuration(p);todo=(n===1?'Au début de chaque minute':'Toutes les **'+fmtN(n)+'** minutes')+', tu fais les exercices demandés, puis tu récupères le reste de l’intervalle avant de repartir'+(dur?' (durée totale **'+mmss(dur)+'**)':'')+'.';}
+    else if(ss)todo='Enchaîne les exercices l’un après l’autre sans pause (superset), puis récupère avant de recommencer le tour.';
+    else if(sl.length>=2)todo='Fais toutes les séries du premier exercice, puis passe à l’exercice suivant.';
+    else todo='Fais les séries et les reps indiquées, en contrôlant chaque mouvement.';
+    out.push('📋 Ce qu’il faut faire : '+todo+(hold?' Pour les exercices en secondes (gainage, tenues), garde la position pendant tout le temps indiqué.':''));
+    if(lines.length)out.push('💪 Au programme : '+lines.map(xpBold).join(' · ')+'.');
+    if(rest&&!em)out.push('⏱️ Récup : **'+mmss(rest)+'** entre les séries (le chrono est sur la carte).');
+    out.push('🧠 La méthode : '+(em?'EMOM (« chaque minute ») : le chrono impose le rythme et la récup.':ss?'superset : deux exercices (ou plus) enchaînés, souvent de muscles différents, pour faire plus de travail en moins de temps.':'renforcement série par série : on se concentre sur un exercice à la fois.'));
+    out.push('🎯 À quoi ça sert : renforcer les muscles qui protègent tes articulations et améliorent ta posture et tes performances (gainage, dos, épaules, jambes). Cette partie ne rapporte pas de points, mais elle te fait progresser et limite les blessures.');
+    out.push('⚠️ Attention : la qualité avant la quantité. Amplitude complète, mouvement lent et contrôlé, dos neutre, et respire. Si c’est trop dur, baisse les reps ou prends une version plus facile plutôt que de tricher.');
+  }
+  return out;
 }
-function openExplain(p,from){
+/* bouton « Voir l'explication » : l'ampoule gigote ; un appui ouvre une fenêtre qu'on ferme ensuite ; sm = version plus petite (Force, Renfo : explication automatique) */
+function explainCard(p,date,sm){
+  return h('button',{type:'button',class:'sx-xbtn'+(sm?' sx-xsm':''),id:'mx-'+(date||'')+'-'+(p.label||''),'aria-haspopup':'dialog',onclick:e=>openExplain(p,e.currentTarget,sm?(String(p.explain||'').trim()?{paras:String(p.explain).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean),coach:true}:{paras:autoExplain(p),auto:true}):null)},h('span',{class:'sx-bulb'},sxIco('bulb')),h('span',{},'Voir l’explication'));
+}
+function openExplain(p,from,o){
   if(document.getElementById('sx-xov'))return;
-  const paras=String(p.explain||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const paras=o?o.paras:String(p.explain||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   let ov=null;
   const onK=e=>{if(e.key==='Escape')close();};
   const close=()=>{if(!ov||ov.classList.contains('out'))return;ov.classList.add('out');document.removeEventListener('keydown',onK);document.documentElement.classList.remove('sx-lock');
@@ -10749,10 +10807,10 @@ function openExplain(p,from){
   ov=h('div',{class:'sx-xov',id:'sx-xov',onclick:e=>{if(e.target===ov)close();}},
     h('div',{class:'sx-xs',role:'dialog','aria-modal':'true','aria-labelledby':'sx-xt',tabindex:'-1'},
       h('div',{class:'sx-xh'},h('span',{class:'sx-bulb on'},sxIco('bulb')),
-        h('div',{class:'sx-xht'},h('span',{class:'sx-xk'},'Explication'+(p.label?' · '+p.label:'')),h('h2',{id:'sx-xt'},p.name||'Metcon')),
+        h('div',{class:'sx-xht'},h('span',{class:'sx-xk'},'Explication'+(p.label?' · '+p.label:'')),h('h2',{id:'sx-xt'},p.name||KIND[p.kind]||'Metcon')),
         h('button',{type:'button',class:'sx-xx','aria-label':'Fermer l’explication',onclick:close},'✕')),
       h('div',{class:'sx-xb'},paras.map(t=>h('p',{},exInline(t)))),
-      h('p',{class:'sx-xai'},'Explication rédigée avec l’IA et relue par le coach.'),
+      h('p',{class:'sx-xai'},o&&o.auto?'Explication générée automatiquement d’après la séance.':o&&o.coach?'Explication relue par le coach.':'Explication rédigée avec l’IA et relue par le coach.'),
       h('button',{type:'button',class:'btn primary sx-cta',id:'sx-xok',onclick:close},'J’ai compris')));
   /* même couleur que la séance ouverte */
   try{const st=(from&&from.closest('.stack'))||document.querySelector('.stack.sx');const ac=st&&getComputedStyle(st).getPropertyValue('--accent').trim();if(ac)ov.style.setProperty('--accent',ac);}catch(e){}
@@ -10809,6 +10867,7 @@ function partCard(p,w,date){
     p.kind==='force'?forceInfo(p):null,
     (p.kind==='force'&&p.prProto&&p.movement)?h('div',{class:'row'},h('button',{class:'btn primary btn-block sx-cta',type:'button',id:'prproto-'+p.label,onclick:()=>openPrTimer(p.movement,()=>{})},'Protocole PR · '+p.movement)):null,
     tl,
+    ((p.kind==='force'||p.kind==='renfo')&&!(w&&w.tuto))?explainCard(p,date,true):null,
     (fmtId&&S.tip===fmtId)?h('div',{class:'tip',role:'dialog'},fmtExplain(p).map((t,k)=>k===0?h('b',{},t):h('p',{},t))):null,
     (metcon&&p.word)?h('div',{class:'cword sx-coach'},h('span',{class:'sx-coach-i'},sxIco('chat')),h('div',{class:'sx-coach-t'},h('span',{class:'flabel'},'Coach'),h('p',{},linkText(p.word)))):null,
     (metcon&&String(p.explain||'').trim())?explainCard(p,date):null,
@@ -12093,7 +12152,16 @@ function scoreFields(m,st,upd,pre,canSkip){
 
 /* ---------- 1. Lecture du metcon : tours et mouvements ---------- */
 const wzUnit=rest=>/^m\s/.test(rest)?'mètres de '+rest.slice(2):rest; /* « m Run » -> « mètres de Run » */
-function wzModel(m){
+/* mouvements d'un tour AU NIVEAU RÉALISÉ : reps du niveau (27 m de fentes en Découverte au lieu de 30), rx = reps équivalentes Rx de la ligne
+   (le score reste enregistré en reps équivalentes Rx, comme dans le formulaire : 27 m en Découverte = la ligne entière = 3 reps) */
+function wzLvMovs(m,L,lns){
+  const base=lns.map(x=>({n:x.n,eq:x.eq,rest:x.rest,rx:x.eq}));
+  if(!L||!(rpOf(L)||(L.variants||[]).length))return base;
+  let ll;try{ll=capLines(lvEstP(m,L));}catch(e){return base;}
+  if(ll.length!==lns.length)return base;
+  return ll.map((x,i)=>({n:x.n,eq:x.eq,rest:x.rest,rx:lns[i].eq}));
+}
+function wzModel(m,L){
   const lns=capLines(m),sum=a=>a.reduce((s,x)=>s+x.n,0);
   const mv=x=>({n:x.n,eq:x.eq,rest:x.rest});
   if(m.format==='FT'){
@@ -12109,10 +12177,10 @@ function wzModel(m){
       return {kind:'pick',pl,rounds:pl.nums.map(N=>({label:'Tour de '+N,movs:movs.map(x=>({n:N,rest:x}))}))};
     }
     const raw=pl.rm?pl.rm.raw:pl.size; /* tours identiques */
-    return {kind:'rounds',pl,nr:pl.nr||0,raw,movs:(lns.length&&sum(lns)===raw)?lns.map(mv):null};
+    return {kind:'rounds',pl,nr:pl.nr?Math.max(1,pl.nr+rdOf(L)):0,raw,movs:(lns.length&&sum(lns)===raw)?wzLvMovs(m,L,lns):null};
   }
   const md=roundModel(m),raw=md?md.raw:(Number(m.repsRound)>0?Number(m.repsRound):sum(lns));
-  return {kind:'amrap',md,raw,rr:Number(m.repsRound)>0,movs:(lns.length&&sum(lns)===raw)?lns.map(mv):null};
+  return {kind:'amrap',md,raw,rr:Number(m.repsRound)>0,movs:(lns.length&&sum(lns)===raw)?wzLvMovs(m,L,lns):null};
 }
 /* meilleur palier (celui qui rapporte le plus de points) du niveau choisi, pour les alertes « ça paraît beaucoup » */
 function wzTop(m,st){
@@ -12233,7 +12301,16 @@ function wzSteps(W){
       const tmp=Object.assign({},W.st,W.res),r=readScore(m,tmp);
       if(r.empty||r.bad||r.over||r.many)return {q:'⚠️ '+scoreErr(m,r),opts:[{l:'↺ Recommencer',f:()=>W.restart()}]};
       let txt;
-      if(m.format==='FT'&&tmp.capped){const x=capExplain(m,tmp);txt=x.ok||'';}
+      let scoreL='';
+      if(m.format==='FT'&&tmp.capped){
+        const mv=A.movs||M.movs;
+        if(M.kind==='rounds'&&mv&&A.r!==undefined&&A.raw===undefined){ /* décrit avec les reps du niveau réalisé (27 m de fentes en Découverte) */
+          const dn=[];for(let i=0;i<(A.mi||0)&&i<mv.length;i++)dn.push(mv[i].n+' '+wzUnit(mv[i].rest));
+          if(A.k>0&&mv[A.mi])dn.push(A.k+' '+wzUnit(mv[A.mi].rest));
+          txt='Tu as fait '+A.r+' tour'+(A.r>1?'s':'')+' complet'+(A.r>1?'s':'')+(dn.length?', puis dans le tour suivant : '+dn.join(' et '):'')+'.';
+        }else{const x=capExplain(m,tmp);txt=x.ok||'';}
+        if(tmp.rounds!==undefined&&tmp.rounds!==''){const rr=+tmp.rounds,pp=+(tmp.reps||0);scoreL='Score à entrer : '+rr+' tour'+(rr>1?'s':'')+' + '+pp+' rep'+(pp>1?'s':'')+(mv&&mv.some(x=>Math.abs(x.rx-x.n)>1e-9)?' équivalente'+(pp>1?'s':''):'')+'.';}
+      }
       else if(m.format==='FT')txt='Tu as terminé le WOD en '+tmp.score+'.';
       else if(isDead(m))txt='Tu as tenu '+tmp.score+(A.k?' (raté à l’intervalle '+A.k+')':'')+'.';
       else if(W.am&&A.r!==undefined)txt='Tu as fait '+A.r+' tour'+(A.r>1?'s':'')+' complet'+(A.r>1?'s':'')+(A.k>0&&M.movs?' + '+A.k+' '+wzUnit(M.movs[A.mi].rest)+' dans le tour suivant':'')+(tmp.rounds===undefined?' (score : '+tmp.score+' tours)':'')+'.';
@@ -12243,7 +12320,7 @@ function wzSteps(W){
       const lvTxt=isPs?'Niveau : Perso (coefficient ×'+fmt2(pv/LEVEL_DIV)+')':Number.isInteger(li)?'Niveau : '+levelName(m,li):'';
       let pts='';
       if(Number.isInteger(li)){const p=Math.round(perfPoints(m,r.v,li,r.cap)*adjF(W.st)*100)/100;pts=lvTxt+' · ça te rapporte '+fmtN(p)+' pt'+(p>1?'s':'')+' de metcon.';}
-      const hint=[A.eqNote,L.note,pts].filter(Boolean).join('\n');
+      const hint=[scoreL,A.eqNote,L.note,pts].filter(Boolean).join('\n');
       return {q:'✅ '+txt,hint,done:true,
         opts:[{l:'C’est ça, je remplis mon score',f:()=>W.apply()},{l:'↺ Recommencer',f:()=>W.restart()}]};
     }
@@ -12256,18 +12333,23 @@ function wzSet(W){
   const mv=A.movs||M.movs;
   const raw=A.raw!==undefined?A.raw:(mv?mv.slice(0,A.mi).reduce((s,x)=>s+x.n,0)+(A.k||0):0); /* reps réelles faites dans le tour en cours */
   /* reps équivalentes ({10=1}…) : seules les équivalences COMPLÈTES comptent (58 cordes à sauter {10=1} = 5, pas 5,8) */
-  const exact=W.am?(M.md?mdRawToEq(M.md,raw):raw):rawToEq(M.pl,A.r,raw),eq=Math.floor(exact+1e-6);
+  /* mouvements au niveau réalisé : chaque ligne terminée vaut ses reps équivalentes Rx, la ligne en cours au prorata (27 m de fentes en Découverte = 3, 18 m = 2) */
+  const hasRx=A.raw===undefined&&mv&&mv.length&&mv.every(x=>x.rx!==undefined);
+  let exact;
+  if(hasRx){let e=0;for(let i=0;i<A.mi&&i<mv.length;i++)e+=mv[i].rx;const x=mv[A.mi];if(x&&A.k)e+=x.rx*A.k/x.n;exact=Math.round(e*100)/100;}
+  else exact=W.am?(M.md?mdRawToEq(M.md,raw):raw):rawToEq(M.pl,A.r,raw);
+  const eq=Math.floor(exact+1e-6);
   A.eqNote=null;
   if(eq<exact-1e-6){
-    const x=mv&&mv[A.mi];
-    if(x&&x.eq>0&&x.eq<x.n&&A.k>0){
-      const per=x.n/x.eq,got=Math.floor(A.k/per+1e-6),kept=Math.round(got*per*100)/100,u=wzUnit(x.rest);
+    const x=mv&&mv[A.mi],xe=x?(x.rx!==undefined?x.rx:x.eq):0;
+    if(x&&xe>0&&xe<x.n&&A.k>0){
+      const per=x.n/xe,got=Math.floor(A.k/per+1e-6),kept=Math.round(got*per*100)/100,u=wzUnit(x.rest);
       A.eqNote='Équivalence '+fmtN(per)+' pour 1 : tes '+A.k+' '+u+' comptent pour '+got+' rep'+(got>1?'s':'')+(got?' ('+fmtN(kept)+' '+u+')':'')+'. Les '+fmtN(Math.round((A.k-kept)*100)/100)+' en plus ne comptent pas : il en fallait '+fmtN(kept+per)+' pour une rep de plus.';
     }else A.eqNote='Avec les équivalences, seules les reps équivalentes complètes comptent : '+fmtN(exact)+' est arrondi à '+eq+'.';
   }
   if(W.am){
     if(M.rr){W.res={rounds:String(A.r),reps:String(eq)};}
-    else{const f=M.md?eq/M.md.eq:(M.raw?raw/M.raw:0);W.res={score:String(Math.round((A.r+f)*100)/100).replace('.',',')};}
+    else{const tot=hasRx?mv.reduce((a,x)=>a+x.rx,0):0,f=tot?(M.md?eq:exact)/tot:(M.md?eq/M.md.eq:(M.raw?raw/M.raw:0));W.res={score:String(Math.round((A.r+f)*100)/100).replace('.',',')};}
     return;
   }
   W.res={capped:true,rounds:String(A.r),reps:String(eq)};
@@ -12297,20 +12379,30 @@ function wzPsEnd(m,A){
 
 /* ---------- 3. Fenêtre de l'assistant (style conversation) ---------- */
 function openScoreWizard(m,st,onApply){ /* onApply(res) : utilisé par l'écran de fin du minuteur (remplit ses cases au lieu du formulaire) */
-  const W={m,st,M:wzModel(m),a:{},log:[],hist:[],am:m.format!=='FT'&&!(m.format==='EMOM')};
+  const W={m,st,M:null,a:{},log:[],hist:[],am:m.format!=='FT'&&!(m.format==='EMOM')};
+  /* niveau réalisé -> objet niveau (reps, variantes, tours) : sert à poser les questions avec les reps de CE niveau */
+  W.lvL=()=>{const L=W.a.lv;if(!L)return null;let lv=null;
+    try{if(L.keep)lv=st.perso?persoLevel(m,persoCalc(m,st.pk)):levelsOf(m)[st.level];
+      else if(L.perso&&L.pk)lv=persoLevel(m,persoCalc(m,L.pk));
+      else if(Number.isInteger(L.level))lv=levelsOf(m)[L.level];}catch(e){}
+    return lv||null;};
   const dd=metDuration(m);W.N=(m.format==='EMOM'&&dd)?Math.floor(dd/(emomIv(m)*60)):0;
-  const first=()=>m.format==='FT'?'ft0':isDead(m)?'dd0':m.format==='EMOM'?'em0':(W.M.movs?'am0':'amTot');
-  W.at=first();
+  const first=()=>{W.M=wzModel(m,W.lvL());return m.format==='FT'?'ft0':isDead(m)?'dd0':m.format==='EMOM'?'em0':(W.M.movs?'am0':'amTot');};
   /* niveau déjà choisi dans le formulaire : on le garde ; un seul niveau actif : pris d'office ; sinon l'assistant le demande avant le récap */
   const lvKnown=()=>(st.perso&&!persoCalc(m,st.pk).miss.length)||(!st.perso&&Number.isInteger(st.level));
-  W.go=(step,ans)=>{W.hist.push({at:W.at,a:JSON.stringify(W.a),res:W.res,n:W.log.length});W.log.push({q:W.cur.q,a:ans});
-    if(step==='recap'&&!W.a.lv){const act=activeLevels(m);if(lvKnown())W.a.lv={keep:true};else if(act.length<2)W.a.lv={level:act.length?act[0][1]:0};else step='lv0';}
+  /* niveau connu (formulaire, minuteur) ou un seul niveau : pris d'office ; sinon première question = le niveau */
+  const initLv=()=>{const act=activeLevels(m);if(lvKnown()){W.a.lv={keep:true};return null;}if(act.length<2){W.a.lv={level:act.length?act[0][1]:0};return null;}return 'lv0';};
+  W.start=()=>{W.a={};W.res=null;W.log=[];W.hist=[];const s0=initLv();W.phase=s0?'lv':'score';W.at=s0||first();};
+  W.start();
+  W.go=(step,ans)=>{W.hist.push({at:W.at,a:JSON.stringify(W.a),res:W.res,n:W.log.length,ph:W.phase});W.log.push({q:W.cur.q,a:ans});
+    if(W.phase==='lv'&&step==='recap'){W.phase='score';step=first();}
+    else if(step==='recap'&&!W.a.lv){const act=activeLevels(m);if(lvKnown())W.a.lv={keep:true};else if(act.length<2)W.a.lv={level:act.length?act[0][1]:0};else step='lv0';}
     W.at=step;draw();};
   /* champs de niveau à reporter dans la saisie (formulaire ou minuteur) */
   const lvPatch=()=>{const L=W.a.lv||{};if(L.keep||!Number.isInteger(L.level))return null;
     return L.perso?{perso:true,pk:Object.assign({},L.pk),level:L.level,kg:0,custom:false}:{perso:false,level:L.level,kg:0,custom:false};};
-  W.back=()=>{const p=W.hist.pop();if(!p)return;W.at=p.at;W.a=JSON.parse(p.a);W.res=p.res;W.log.length=p.n;draw();};
-  W.restart=()=>{W.a={};W.res=null;W.log=[];W.hist=[];W.at=first();draw();};
+  W.back=()=>{const p=W.hist.pop();if(!p)return;W.at=p.at;W.a=JSON.parse(p.a);W.res=p.res;W.log.length=p.n;W.phase=p.ph;draw();};
+  W.restart=()=>{W.start();draw();};
   W.apply=()=>{const lp=lvPatch();if(onApply){close();onApply(Object.assign({},W.res,lp?{lv:lp}:{}));return;}delete st.score;delete st.rounds;delete st.reps;delete st.creps;Object.assign(st,W.res);
     if(lp){Object.assign(st,lp);if(st.perso)persoSync(m,st);}
     st.skip=false;close();render();
@@ -12320,7 +12412,7 @@ function openScoreWizard(m,st,onApply){ /* onApply(res) : utilisé par l'écran 
   const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close();}};
   document.addEventListener('keydown',esc,true);
   function draw(){
-    W.cur=wzSteps(W)[W.at]();const c=W.cur;
+    W.M=wzModel(m,W.lvL());W.cur=wzSteps(W)[W.at]();const c=W.cur;
     const err=h('p',{class:'wz-err',role:'alert',hidden:true});
     const chat=h('div',{class:'wz-chat'},
       ...W.log.flatMap(x=>[h('div',{class:'wz-b wz-q'},x.q),h('div',{class:'wz-b wz-a'},x.a)]),
@@ -17485,7 +17577,7 @@ function lvEstP(p,lv){
     if(n!==null){
       const d=Number((lv.dReps||{})[j])||0,k=Math.max(1,n+d);
       so+=n;sn+=k;
-      if(d)t=t.replace(/^\d+/,String(k));
+      if(d)t=lvRepsTxt(t,k);
     }
     if(dR){const m=t.match(/^(\d+)(\s*(?:rounds?|tours?|rft)\b)/i);if(m)return swap(String(Math.max(1,+m[1]+dR))+t.slice(m[1].length));}
     return swap(t);
@@ -17914,6 +18006,24 @@ function explainBox(p,i){
     ed,
     h('span',{class:'hint'},'Remplis d’abord le contenu, le format, le time cap, l’intensité et les niveaux : l’IA s’en sert. Relis le texte (tu peux le corriger) avant d’enregistrer. Ce qui est en rouge gras ici l’est aussi pour les athlètes : sélectionne un mot puis « Rouge gras » pour l’ajouter ou l’enlever. Vide = pas de bouton pour les athlètes.'));
 }
+/* Force / Renfo : explication automatique visible et modifiable ; corrigée, elle est enregistrée avec la séance et remplace le texte automatique */
+function autoExplainBox(p,i){
+  const own=!!String(p.explain||'').trim();
+  let auto='';try{auto=autoExplain(p).join('\n\n');}catch(e){}
+  const ed=h('div',{class:'ex-ed',id:'p'+i+'-explain',role:'textbox','aria-multiline':'true','aria-label':'Explication de la partie','data-ph':'Écris le contenu de la partie : l’explication automatique s’affiche ici.'});
+  ed.setAttribute('contenteditable','true');
+  exFill(ed,own?p.explain:auto);
+  ed.addEventListener('input',()=>{p.explain=exRead(ed);});
+  ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t);});
+  const boldBtn=h('button',{type:'button',class:'btn sm',title:'Sélectionne un mot puis touche ce bouton',onmousedown:e=>e.preventDefault(),onclick:()=>{ed.focus();document.execCommand('bold');p.explain=exRead(ed);}},h('b',{class:'mexp-hl'},'Rouge gras'));
+  return h('div',{class:'field ex-box'},
+    h('span',{class:'flabel'},'Explication (bouton « Voir l’explication » sur la carte)'),
+    h('div',{class:'row'},boldBtn,
+      own?h('button',{type:'button',class:'btn sm',id:'p'+i+'-exauto',onclick:()=>{p.explain='';render();}},'↺ Revenir au texte automatique'):null,
+      h('button',{type:'button',class:'btn sm',onclick:()=>render()},'Actualiser')),
+    h('p',{class:'hint'},own?'✏️ Ta version corrigée : elle est enregistrée avec la séance et remplace le texte automatique (elle ne suit plus les changements du contenu).':'⚙️ Texte automatique, créé d’après le contenu et la méthode. Tu peux le corriger directement : ta version sera enregistrée avec la séance.'),
+    ed);
+}
 function wodToDraft(w){
   return {date:w.date,title:w.title||'',base:(w.base!==undefined&&w.base!==null)?String(w.base):'',deload:!!w.deload,bonus:!!w.bonus,
     parts:(w.parts||[]).map(p=>{
@@ -17959,6 +18069,7 @@ function draftToWod(d){
       if(ns!==''){const n=parseNum(ns);if(n===null||n<1||n>30||n%1)throw new Error('Nombre de séries illisible ('+o.label+') : écris un nombre entier entre 1 et 30, ou laisse vide.');if(rs>0)o.nSets=n;}
       if(p.kind==='renfo'&&(p.chain==='ss'||p.chain==='seq'))o.chain=p.chain;
     }
+    if((p.kind==='force'||p.kind==='renfo')&&String(p.explain||'').trim())o.explain=String(p.explain).trim().slice(0,2500); /* explication corrigée par le coach (sinon texte automatique) */
     if(p.kind==='metcon'){
       if(!FOCUS[p.focus])throw new Error('Choisis le type de metcon ('+o.label+') : il sert aux trophées par catégorie.');
       if(String(p.dur||'').trim()!==''){const dn=parseNum(p.dur);if(dn===null||dn<=0)throw new Error('Durée / time cap illisible ('+o.label+').');o.dur=dn;}
@@ -18475,11 +18586,20 @@ function repsN(text){
   return m?+m[1]:null;
 }
 const repsStep=n=>n<=30?1:(n<=100?5:25);
+/* ligne dont un niveau change les reps : le nombre est remplacé et l'équivalence {a=b} suit la même proportion
+   (« 30m Fentes {10=1} » en Découverte à 27 m -> « 27m Fentes {9=1} » : compte toujours pour 3 reps, pas 2,7). Une équivalence fixe {=b} ne change pas. */
+function lvRepsTxt(text,k){
+  const t=String(text),n=repsN(t);
+  let o=t.replace(/^\d+/,String(k));
+  const w=o.match(WTAG);
+  if(w&&w[1]&&n>0&&k!==n){const a=parseNum(w[1]);if(a>0){const na=Math.round(a*k/n*1000)/1000;o=o.replace(WTAG,' {'+String(na)+'='+w[2]+'}');}}
+  return o;
+}
 /* ligne d'un niveau adapté : reps changées (en surbrillance, comme une variante), puis tours, puis variantes d'exercice */
 function lvLine(text,idx,lv){
   const d=Number(lv&&lv.dReps&&lv.dReps[idx])||0,n=d?repsN(text):null;
   if(n===null)return roundsSegs(tagShow(text),rdOf(lv),lv&&lv.variants);
-  const k=Math.max(1,n+d),shown=tagShow(String(text).replace(/^\d+/,String(k)));
+  const k=Math.max(1,n+d),shown=tagShow(lvRepsTxt(text,k));
   return [h('mark',{class:'varmk',title:'Variante : '+n+' → '+k+' reps'},String(k)),varSegs(shown.slice(String(k).length),lv.variants)];
 }
 const rdOf=lv=>Number(lv&&lv.dRounds)||0; /* écart de tours d'un niveau par rapport à Rx (ex. −1 pour les débutants) */
@@ -19056,6 +19176,7 @@ function wodEditor(modal){
     box.append(field('Contenu, une ligne par consigne',h('textarea',{id:'p'+i+'-content',rows:'4',value:p.content,placeholder:metcon?'21-15-9\nThrusters\nPull-ups':'5 x 5 Back Squat à 75 %',oninput:e=>{p.content=e.target.value;}}),
       metcon?(p.format==='FT'?'Les charges se règlent par niveau ci-dessous. Un schéma comme 21-15-9 ou 10-9-8-7-6-5-4-3-2-1 sur sa propre ligne, suivi des mouvements, est détecté : chaque nombre devient un tour pour les paliers du time cap.':'Les charges se règlent par niveau ci-dessous. Pour qu’un mouvement compte moins de reps (corde à sauter…), ajoute {10=1} en fin de ligne (10 reps comptent pour 1) ou {=5} (la ligne entière vaut 5 reps). Exemple : 50 Single under {10=1}. Écris le nombre de reps en début de ligne.'):'Écris un pourcentage et le mouvement sur la même ligne : chaque athlète verra sa charge calculée.'));
     if(metcon)box.append(explainBox(p,i));
+    if(p.kind==='force'||p.kind==='renfo')box.append(autoExplainBox(p,i));
     if(p.kind==='renfo')box.append(h('div',{class:'grid2'},
       field('Format',sel([['','Aucun'],['EMOM','EMOM / E2MOM / E3MOM…']],p.format==='EMOM'?'EMOM':'',v=>{p.format=v||'FT';render();},{id:'p'+i+'-rfmt'}),'Le renforcement ne rapporte jamais de points, même en EMOM.'),
       p.format==='EMOM'?field('Intervalle (min)',tin(p,'interval',{id:'p'+i+'-riv',inputmode:'decimal',placeholder:'1'}),'1 = EMOM (toutes les minutes), 2 = E2MOM (toutes les 2 minutes), 3 = E3MOM…'):null,
@@ -21693,7 +21814,7 @@ const TOURS={
     {sel:'.mv',title:'Touche un mouvement',text:'Le nom d’un mouvement (avec la petite main) ouvre sa fiche : rep valide, no rep, image ou vidéo. Le bouton « Retour à la séance » te ramène là où tu étais.'},
     {sel:'.sw',title:'Le chronomètre',text:'Sur la force et le renforcement, le chrono affiche la récup prévue par le coach. Touche-le (le petit doigt) : un minuteur plein écran compte tes séries. Appuie à chaque fin de série, ta récup démarre, puis appuie quand tu repars. À la fin, tes récups sont comparées à celles du coach. Chaque minuteur (échauffement, force, renforcement, metcon) rapporte 1 coin bonus par séance quand tu l’utilises vraiment, versé à la fin de ta séance ; s’il n’est pas gagné, l’écran de fin t’explique pourquoi.'},
     {sel:'.fmtbtn',title:'Le format du metcon',text:'Touche le format (For Time, AMRAP, EMOM…) pour une explication de son fonctionnement.'},
-    {sel:'.sx-xbtn',title:'L’explication du metcon',text:'L’ampoule qui bouge : touche « Voir l’explication » pour lire, dans une fenêtre, comment se déroule le metcon. Ferme-la avec la croix ou « J’ai compris ».'},
+    {sel:'.sx-xbtn:not(.sx-xsm)',title:'L’explication du metcon',text:'L’ampoule qui bouge : touche « Voir l’explication » pour lire, dans une fenêtre, comment se déroule le metcon. Ferme-la avec la croix ou « J’ai compris ».'},
     {sel:'.levels',title:'Les niveaux',text:'Choisis Découverte, Débutant, Intermédiaire ou Rx : tu vois le record du niveau.'},
     {sel:'[data-tour=start-metcon]',title:'Démarrer le metcon',text:'Lance le minuteur en plein écran : 10 secondes de préparation, puis le chrono qui monte (For Time, avec le time cap), le compte à rebours et le bouton +1 à côté du nombre de tours (AMRAP) ou un bip chaque minute (EMOM). À l’arrêt, tu peux corriger ton résultat : il est prérempli dans le formulaire.'},
     {sel:'[data-tour=entry]',title:'Enregistre ton résultat',text:'Une fois la séance terminée, touche « Entrer mes résultats » : un encart s’ouvre (il s’ouvre aussi tout seul quand tu valides le minuteur). Les cases à remplir brillent un instant : choisis ton niveau, entre tes charges et ton score, puis valide. Tes points arrivent dans le classement. Tu peux aussi indiquer « Je n’ai pas fait le metcon » ou « Je n’ai fait que le metcon », refaire une séance passée (REDO) et laisser un message dans le fil.'},
