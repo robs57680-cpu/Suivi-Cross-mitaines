@@ -3687,6 +3687,49 @@ body:has(#sx-date) #tour-help{display:none}
 .mmed-i{width:58px;margin-bottom:4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
 .mmed b{font-size:13px;line-height:1.2}
 .mmed small{font-size:11px;line-height:1.25;opacity:.75}
+/* ===== remise animée des médailles (2026-11-29.2) ===== */
+.mshow{--lc:244,196,0;position:fixed;inset:0;z-index:41;color:#fff;background:radial-gradient(120% 75% at 50% 32%,rgba(var(--lc),.42),#0B0C0F 72%),#0B0C0F;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:calc(12px + var(--sat,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.ms-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ms-top .eyebrow{color:#fff;opacity:.9;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ms-tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#F4C400;color:#111;letter-spacing:0;text-transform:none}
+.mshow .btn{color:#fff;border-color:rgba(255,255,255,.5)}
+.mshow .btn.primary{color:#fff}
+.ms-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;position:relative}
+.ms-month{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.ms-lv{font-family:Anton,Impact,sans-serif;font-size:46px;line-height:1.05;color:rgb(var(--lc));text-shadow:0 2px 0 #000,0 0 20px rgba(var(--lc),.75);animation:msIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+.ms-sub{font-size:12px;opacity:.75;min-height:16px;text-align:center}
+.ms-pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:22px;width:100%}
+.ms-col{position:relative;display:flex;flex-direction:column;align-items:center;animation:msPop .55s cubic-bezier(.2,.9,.3,1.3) both}
+.ms-avbox{position:relative;overflow:hidden;flex:none}
+.ms-avbox .av{position:absolute;left:0;top:0}
+.ms-fall{position:absolute;transform-origin:50% 0;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.ms-step{width:100%;box-sizing:border-box;border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:2px;background:linear-gradient(#2B2E35,#15171B);border-top:3px solid var(--mc);box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+.ms-col.m0{--mc:#F4C400}.ms-col.m1{--mc:#C9CED6}.ms-col.m2{--mc:#C8793A}
+.ms-col.m0 .ms-step{height:96px}.ms-col.m1 .ms-step{height:74px}.ms-col.m2 .ms-step{height:58px}
+.ms-rk{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--mc);line-height:1}
+.ms-nm{font-weight:800;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-col.me .ms-nm{color:#FFD95A}
+.ms-pt{font-size:11px;opacity:.75}
+.ms-col.hit .ms-avbox{animation:msHit .7s}
+.ms-burst{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;pointer-events:none;z-index:4;background:var(--mc);animation:msBurst .75s ease-out forwards}
+.ms-bot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ms-dots{display:flex;gap:7px}
+.ms-dots i{width:9px;height:9px;border-radius:50%;background:rgba(var(--dc),.35)}
+.ms-dots i.on{background:rgb(var(--dc));box-shadow:0 0 8px rgb(var(--dc))}
+.mm-prevb{align-self:center;margin:2px auto 0}
+@keyframes msPop{from{opacity:0;transform:translateY(34px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes msIn{from{opacity:0;transform:scale(1.7)}to{opacity:1;transform:none}}
+@keyframes msHit{0%,100%{filter:brightness(1)}30%{filter:brightness(1.7) drop-shadow(0 0 10px var(--mc))}}
+@keyframes msBurst{from{opacity:.9;transform:scale(1);box-shadow:0 0 0 0 var(--mc)}to{opacity:0;transform:scale(.4);box-shadow:0 0 0 46px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.ms-col,.ms-lv{animation:none}}
+.mm-coach{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 14px 0;flex:none}
+.mm-sw{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#E8EAF0;cursor:pointer}
+.mm-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.mm-swt{width:38px;height:22px;border-radius:99px;background:#3A3F4A;position:relative;transition:background .2s;flex:none}
+.mm-swt::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.mm-sw input:checked+.mm-swt{background:#3DDC84}
+.mm-sw input:checked+.mm-swt::after{transform:translateX(16px)}
+.mm-sw input:focus-visible+.mm-swt{outline:2px solid #FFC857;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -5229,7 +5272,7 @@ function makeDb(fdb){
 
 (function(){
 'use strict';
-const APP_VERSION='2026-11-29.1';
+const APP_VERSION='2026-11-29.3';
 
 /* ---------- utilitaires ---------- */
 const $=(s)=>document.querySelector(s);
@@ -13097,20 +13140,20 @@ function medLvOf(r,lg,end){
 }
 const _medC={};
 function medMonth(ym){
-  const live=ym>=ymNow(),nL=Object.keys(S.logs||{}).length,c=_medC[ym];
-  if(c&&!live&&Date.now()-c.t<120000&&c.n===nL&&c.all===!!S._wodsAll)return c.v;
+  const live=ym>=ymNow(),nL=Object.keys(S.logs||{}).length,c=_medC[ym],off=medIsOff(ym);
+  if(c&&!live&&Date.now()-c.t<120000&&c.n===nL&&c.all===!!S._wodsAll&&c.off===off)return c.v;
   const per=monthPer(ym),b=computeBoard(per);
   const by=MED_LV.map(()=>[]);
   for(const r of b.rows){if(r.bot||!(r.sessions>0))continue;r.mlv=medLvOf(r,S.logs[r.uid],per.end);by[r.mlv].push(r);}
   const lv=by.map((rows,i)=>{
     rows.sort(gCmp);
     const ps=[];rows.forEach((r,j)=>ps.push(j>0&&gTied(rows[j-1],r)?ps[j-1]:j+1));
-    const nm=medN(rows.length);
+    const nm=off?0:medN(rows.length);
     rows.forEach((r,j)=>{r.mpos=ps[j];r.med=ps[j]<=nm?ps[j]-1:-1;});
     return {i,rows,nm};
   });
-  const v={ym,per,final:!live,lv};
-  if(!live)_medC[ym]={t:Date.now(),n:nL,all:!!S._wodsAll,v};
+  const v={ym,per,final:!live,lv,off};
+  if(!live)_medC[ym]={t:Date.now(),n:nL,all:!!S._wodsAll,off,v};
   return v;
 }
 /* médailles remportées par un athlète (mois terminés), la plus récente en premier */
@@ -13164,7 +13207,17 @@ function medalEl(med,lv,ym,cls){
   return im;
 }
 const medWhat=nm=>['','l’or','l’or et l’argent','l’or, l’argent et le bronze'][nm];
+/* remise de médailles du mois activée ou non (choix du coach, oui par défaut) : config/features.medOff['AAAA-MM'] = true → pas de médailles ce mois-là */
+const medIsOff=ym=>!!(S.feat&&S.feat.medOff&&S.feat.medOff[ym]);
+function medSetOff(ym,off){
+  const o=Object.assign({},(S.feat&&S.feat.medOff)||{});
+  if(off)o[ym]=true;else delete o[ym];
+  for(const k of Object.keys(o))if(k<ymAdd(ymNow(),-24))delete o[k];
+  S.feat=Object.assign({},S.feat||{},{medOff:o});render();
+  run(async()=>{await S.db.doc('config/features').set(Object.assign({},S.feat||{},{medOff:o}));toast(off?'Pas de remise de médailles pour '+ymLabel(ym)+'.':'Remise de médailles prévue pour '+ymLabel(ym)+'.');});
+}
 function medInfo(L,live,ym){
+  if(medIsOff(ym))return ['Pas de remise de médailles '+(live?'ce mois-ci':'ce mois-là')+' : décision du coach'];
   const n=L.rows.length,nm=L.nm,nx=ymMonth(ymAdd(ym,1));
   if(!live)return nm?['Médailles remises : ',h('b',{},medWhat(nm)),' · '+n+' athlète'+(n>1?'s':'')]:['Pas de médaille ce mois-ci : moins de 3 athlètes dans ce niveau'];
   const out=[];
@@ -13235,7 +13288,9 @@ function viewBoardMonth(){
     h('i',{}),
     h('div',{class:'ar-fc'},h('small',{},'Points du mois'),h('b',{},svgOf(ICO_STAR),fmtPts(meAny?meAny.weighted:0),h('span',{class:'u'},'pts'))));
   const deco=[h('span',{class:'ar-torch l'}),h('span',{class:'ar-torch r'})];
-  el.append(h('section',{class:'arena mm-arena','aria-label':'Classement du mois',style:'--lc:'+rgb},...deco,head,spanBar(true),nav,lvs,info,pod,list,foot));
+  el.append(h('section',{class:'arena mm-arena','aria-label':'Classement du mois',style:'--lc:'+rgb},...deco,head,spanBar(true),nav,lvs,info,S.owner?h('div',{class:'mm-coach'},
+      live?h('label',{class:'mm-sw'},h('input',{type:'checkbox',checked:M.off?null:'',onchange:e=>medSetOff(ym,!e.target.checked)}),h('span',{class:'mm-swt'}),h('span',{},'Remise de médailles pour '+ymLabel(ym))):null,
+      M.off?null:h('button',{class:'btn sm mm-prevb',type:'button',onclick:()=>medShow(ym,{preview:true})},'▶ Prévisualiser la remise des médailles')):null,pod,list,foot));
   return el;
 }
 /* ---------- remise des médailles : le 1er du mois (ou à la première ouverture qui suit), une fois par mois, pour les athlètes qui ont participé ---------- */
@@ -13247,10 +13302,10 @@ function maybeMedals(){
   const ym=ymAdd(ymNow(),-1);if(ym<MED_FROM)return;
   if(!S._wodsAll&&S._wodsFrom&&ym+'-01'<S._wodsFrom){loadWodsPast();return;} /* séances du mois pas encore chargées : on attend */
   S._medAuto=true;
-  if(medSeen().includes(ym))return;
+  if(medSeen().includes(ym)||medIsOff(ym))return;
   const me=medMonth(ym).lv.map(L=>L.rows.find(r=>r.uid===S.uid)).find(Boolean);
   if(!me)return;
-  openMedals(ym,me.mlv);
+  medShow(ym,{then:()=>openMedals(ym,me.mlv)}); /* remise animée, puis le récap du mois */
 }
 function openMedals(ym,li0){
   const old=document.getElementById('cer-ov');if(old)old.remove();
@@ -14332,10 +14387,10 @@ const avOff=it=>AV_OFF.has(it.slot);
 /* objet réservé à un sexe (it.sex = 'h' ou 'f') : invisible et non portable pour l'autre ; le coach voit tout, pour tester */
 const avSexOk=(it,sx)=>!it.sex||it.sex===sx;
 const avSexOf=uid=>uid===S.uid?avSex():(((S.logs[uid]||{}).sex==='F')?'f':'h');
-const AV_SLOTS=[['skin','Avatar'],['hat','Chapeau'],['crown','Couronne'],['shirt','T-shirt'],['pants','Pantalon'],['tattoo','Tatouages'],['hand','Équipement'],['wrist','Poignet'],['costume','Costumes'],['theme','Décor']];
+const AV_SLOTS=[['skin','Avatar'],['hat','Chapeau'],['crown','Couronne'],['shirt','T-shirt'],['pants','Pantalon'],['tattoo','Tatouages'],['hand','Équipement'],['wrist','Poignet / médaille'],['costume','Costumes'],['theme','Décor']];
 /* personnalisation de l'avatar : « Chapeaux » regroupe chapeaux et couronnes ; « En main » et « Poignet » ne sont plus proposés */
-const AV_UI_SLOTS=[['skin','Avatar'],['hat','Chapeaux'],['shirt','T-shirt'],['hand','Équipement'],['pants','Pantalon'],['tattoo','Tatouages'],['costume','Costumes'],['theme','Décor']];
-const avInSlot=(x,k)=>!!x&&(k==='hat'?(x.slot==='hat'||x.slot==='crown'):k==='hand'?(x.slot==='hand'&&!!x.ovl):x.slot===k); /* Équipement : seulement le gilet lesté (la kettlebell des avatars de base reste cachée comme avant) */
+const AV_UI_SLOTS=[['skin','Avatar'],['hat','Chapeaux'],['shirt','T-shirt'],['hand','Équipement'],['wrist','Médailles'],['pants','Pantalon'],['tattoo','Tatouages'],['costume','Costumes'],['theme','Décor']];
+const avInSlot=(x,k)=>!!x&&(k==='hat'?(x.slot==='hat'||x.slot==='crown'):k==='hand'?(x.slot==='hand'&&!!x.ovl):k==='wrist'?(x.slot==='wrist'&&!!x.med):x.slot===k); /* Équipement : seulement le gilet lesté (la kettlebell des avatars de base reste cachée comme avant) */
 const svgS=(w,c)=>'stroke="'+(c||INK)+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"';
 /* Kettlebell : découpée directement dans les illustrations de référence (avant-bras + main + anse + cloche : 24 kg pour l'athlète, 16 kg pour l'athlète féminine).
    Calée à l'absolu sur l'avant-bras de l'avatar (même dessin, même forme) : elle remplace la main détendue par la main qui tient l'anse. */
@@ -14650,11 +14705,139 @@ const AV_ITEMS=[
  {id:'hat_couronne_blondie',slot:'hat',name:'Couronne (Blondie)',sex:'f',skin:'skin_blondie',ovl:'assets/embedded/couronne_blondie.webp',iconVb:'156 0 140 150',eyes:[230.2,87.4,259.6,98.4]},
 ];
 const AV_BY=Object.fromEntries(AV_ITEMS.map(x=>[x.id,x]));
+/* ===================== MÉDAILLES PORTÉES + REMISE ANIMÉE (version 2026-11-29.2) =====================
+   Chaque médaille du mois gagnée devient un objet d'avatar (emplacement « wrist », catégorie « Médailles » de l'inventaire) :
+   12 objets = 3 métaux x 4 niveaux (couleur du ruban). Le mois n'est pas affiché sur l'avatar (trop petit).
+   Elles se portent au cou de Mike et de Blondie seulement (et sur leurs tenues complètes, recalées par les yeux comme les chapeaux).
+   Possédées = médailles remportées (calculées à partir des journaux, comme le classement du mois). Le coach peut toutes les essayer (aperçu 60 s).
+   Images : assets/embedded/med-av-{or|argent|bronze}-{DEC|DEB|INT|RX}.webp (médaille + ruban recoloré, plaque sans mois). */
+const MEDAV_LV=['DEC','DEB','INT','RX'],MEDAV_LVN=['Découverte','Débutant','Intermédiaire','Rx'],MEDAV_COL=['#2F7F86','#1F8A4C','#C77700','#D8321A'];
+const MEDAV_MET=['or','argent','bronze'],MEDAV_NM=['d’or','d’argent','de bronze'];
+const MED_ITEMS=[];
+MEDAV_MET.forEach((m,mi)=>MEDAV_LV.forEach((k,li)=>MED_ITEMS.push({id:'med_'+m+'_'+k,slot:'wrist',med:{m:mi,lv:li},name:'Médaille '+MEDAV_NM[mi]+' · '+MEDAV_LVN[li],img:'assets/embedded/med-on-'+m+'-'+k+'.webp'})));
+MED_ITEMS.forEach(it=>{AV_BY[it.id]=it;});
+const AV_INV=AV_ITEMS.concat(MED_ITEMS);
+const medItemId=(mi,li)=>'med_'+MEDAV_MET[mi]+'_'+MEDAV_LV[li];
+const medHow=it=>'Termine '+['1er','2e','3e'][it.med.m]+' du classement du mois en '+MEDAV_LVN[it.med.lv]+'. Médailles remises le 1er du mois suivant : l’or dès 3 athlètes dans le niveau, l’argent dès 6, le bronze dès 9. Elle se porte au cou des avatars Mike et Blondie.';
+/* cou (repère 480x968), à partir de l'image de Robin (Mike et Blondie portant la médaille, générée puis recalée sur les avatars d'origine) :
+   rib-{mike|blondie}-{niveau}.webp = le ruban autour du cou découpé de cette image (calque plein cadre, recoloré par niveau),
+   med-on-{métal}-{niveau}.webp = la médaille (à partir de l'anneau), posée à l'endroit où elle pend sur l'image.
+   x = centre de la médaille, y = haut de l'anneau, w = largeur. Sur une tenue complète, le tout est recalé par les yeux (comme les chapeaux). */
+const AV_NECK={skin_mike:{x:238.05,y:201,w:54.7,rib:'mike'},skin_blondie:{x:235.35,y:197,w:55.9,rib:'blondie'}};
+function avMedSvg(it,sk,m){
+  const n=AV_NECK[sk];if(!it||!it.med||!n)return '';
+  const rib='assets/embedded/rib-'+n.rib+'-'+MEDAV_LV[it.med.lv]+'.webp';
+  keepImg(it.img);keepImg(rib);
+  const R=v=>Math.round(v*100)/100;
+  return '<g class="av-med"'+(m?' transform="'+avMx(m)+'"':'')+'><image href="'+rib+'" x="0" y="0" width="'+AV_W+'" height="'+AV_H+'" preserveAspectRatio="xMidYMax meet"/>'
+    +'<image href="'+it.img+'" x="'+R(n.x-n.w/2)+'" y="'+n.y+'" width="'+n.w+'" height="'+R(n.w*190/150)+'"/></g>';
+}
+/* où tombe la médaille sur un avatar (repère 480x968) ; worn = l'avatar sait la porter (Mike, Blondie ou leurs tenues) */
+function medSpot(eq){
+  const co=avFull(eq);let sk=null,m=null;
+  if(co&&co.full&&co.ref){sk=co.ref;if(co.eyes&&AV_EYES[sk])m=avSim(AV_EYES[sk],co.eyes);}
+  else if(co&&co.slot==='skin')sk=co.id;
+  const n=sk&&AV_NECK[sk];
+  if(!n)return {x:240,y:205,w:52,worn:false};
+  if(!m)return {x:n.x,y:n.y,w:n.w,worn:true};
+  return {x:m[0]*n.x+m[2]*n.y+m[4],y:m[1]*n.x+m[3]*n.y+m[5],w:n.w*Math.hypot(m[0],m[1]),worn:true};
+}
+/* médailles possédées par athlète (mois terminés), recalculées au plus toutes les 60 s */
+let _medOwnC=null;
+function medOwnMap(){
+  const n=Object.keys(S.logs||{}).length;
+  if(_medOwnC&&Date.now()-_medOwnC.t<60000&&_medOwnC.n===n)return _medOwnC.v;
+  const v={};
+  try{
+    if(!ready())return v;
+    const end=ymNow();
+    for(let ym=MED_FROM;ym<end;ym=ymAdd(ym,1)){const M=medMonth(ym);for(const L of M.lv)for(const r of L.rows)if(r.med>=0)(v[r.uid]=v[r.uid]||new Set()).add(medItemId(r.med,L.i));}
+  }catch(e){return v;}
+  _medOwnC={t:Date.now(),n,v};
+  return v;
+}
+/* ---------- remise animée : niveau par niveau (Découverte, Débutant, Intermédiaire, Rx), seulement les niveaux avec au moins une médaille ----------
+   Les médaillés du niveau apparaissent d'un coup sur le podium, puis les médailles tombent à leur cou (bronze, argent, puis or).
+   opt.preview = aperçu coach (rien n'est marqué comme vu ; s'il n'y a aucun niveau médaillé, démonstration avec 3 athlètes) ; opt.then = suite (récap du mois). */
+function medShow(ym,opt){
+  opt=opt||{};
+  const old=document.getElementById('ms-ov');if(old)old.remove();
+  const M=medMonth(ym),live=!M.final,rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let lvls=M.lv.filter(L=>L.nm>0).map(L=>({i:L.i,n:L.rows.length,win:L.rows.filter(r=>r.med>=0)})),demo=false;
+  if(!lvls.length&&opt.preview){
+    const ids=Object.keys(S.logs||{}).filter(u=>!isBot(u)&&sexKnown(u)).slice(0,3);
+    if(!ids.length&&S.uid)ids.push(S.uid);
+    lvls=[{i:2,n:ids.length,win:ids.map((u,j)=>({uid:u,pseudo:(S.logs[u]&&S.logs[u].pseudo)||'Athlète',med:j,mpos:j+1,weighted:[42,35,28][j]}))}];demo=true;
+  }
+  if(!lvls.length){if(opt.then)opt.then();return;}
+  if(!live&&!opt.preview)medMark(ym);
+  lvls.forEach(L=>L.win.forEach(r=>keepImg(AV_BY[medItemId(r.med,L.i)].img)));
+  let k=0,stopFw=null,timers=[],done=false;
+  const clear=()=>{timers.forEach(t=>clearTimeout(t));timers=[];if(stopFw){try{stopFw();}catch(e){}stopFw=null;}};
+  const esc=e=>{if(e.key==='Escape')finish();};
+  const finish=()=>{if(done)return;done=true;clear();ov.remove();document.removeEventListener('keydown',esc);if(opt.then)setTimeout(opt.then,60);else setTimeout(()=>{try{render();}catch(e){}},50);};
+  const stage=h('div',{class:'ms-stage'}),dots=h('div',{class:'ms-dots'}),next=h('button',{class:'btn primary',type:'button',onclick:()=>{if(k<lvls.length-1){k++;draw();}else finish();}});
+  const ov=h('div',{class:'mshow',id:'ms-ov',role:'dialog','aria-modal':'true','aria-label':'Remise des médailles'},
+    h('div',{class:'ms-top'},h('span',{class:'eyebrow'},'Remise des médailles',opt.preview?h('span',{class:'ms-tag'},demo?'Aperçu coach · démo':'Aperçu coach'):null),
+      h('button',{class:'btn sm',type:'button',onclick:finish},'Passer')),
+    stage,
+    h('div',{class:'ms-bot'},dots,next));
+  function col(r,li){
+    const id=medItemId(r.med,li),it=AV_BY[id],lg=S.logs[r.uid]||{},n=lvls[k].win.length;
+    const w=Math.max(64,Math.min(124,Math.floor((Math.min(window.innerWidth||360,560)-40)/n)-10));
+    const known=!isBot(r.uid)&&sexKnown(r.uid),sx=lg.sex==='F'?'f':'h';
+    const eq=known?Object.assign({},avEq(r.uid)):{};delete eq.wrist;
+    const av=known?avatarEl(sx,eq,w,null,'Avatar de '+r.pseudo,true):noAvatarEl(r.uid,w,false,null);
+    const box=h('div',{class:'ms-avbox',style:'width:'+w+'px;height:'+Math.round(w*1.3)+'px'},av);
+    const sp=known?medSpot(eq):{x:240,y:205,w:52,worn:false},f=w/480;
+    const fall=h('img',{class:'ms-fall',src:it.img,alt:'',draggable:'false',style:'left:'+Math.round((sp.x-sp.w/2)*f)+'px;top:'+Math.round(sp.y*f)+'px;width:'+Math.round(sp.w*f)+'px;opacity:0'});
+    const c=h('div',{class:'ms-col m'+r.med+(r.uid===S.uid?' me':''),style:'width:'+w+'px'},box,fall,
+      h('div',{class:'ms-step'},h('div',{class:'ms-rk'},r.mpos===1?'1er':r.mpos+'e'),h('div',{class:'ms-nm'},r.pseudo+(r.uid===S.uid?' (toi)':'')),h('div',{class:'ms-pt'},fmtPts(r.weighted||0)+' pts')));
+    const land=()=>{
+      if(done)return;
+      if(sp.worn&&av.set){av.set(Object.assign({},eq,{wrist:id}));fall.remove();}else fall.style.opacity='1';
+      c.classList.add('hit');
+      const b=h('span',{class:'ms-burst',style:'left:'+Math.round(sp.x*f)+'px;top:'+Math.round((sp.y+sp.w*.9)*f)+'px'});c.append(b);timers.push(setTimeout(()=>b.remove(),800));
+      if(r.med===0&&!stopFw&&!rm){try{stopFw=fireworks(ov);}catch(e){}}
+    };
+    c._drop=delay=>{
+      if(rm){land();return;}
+      timers.push(setTimeout(()=>{
+        if(done)return;
+        fall.style.opacity='1';
+        const dy=Math.round(sp.y*f+w*1.6);
+        const a=fall.animate([{transform:'translateY(-'+dy+'px) scale(2.6) rotate(-24deg)',opacity:0},{offset:.45,opacity:1},{transform:'translateY(5px) scale(1) rotate(7deg)',offset:.78},{transform:'none',opacity:1}],{duration:950,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
+        a.onfinish=land;
+      },delay));
+    };
+    return c;
+  }
+  function draw(){
+    clear();
+    const L=lvls[k],li=L.i,rgb=medRgb(MEDAV_COL[li]);
+    ov.style.setProperty('--lc',rgb);
+    const order=[...L.win.filter(r=>r.med===1),...L.win.filter(r=>r.med===0),...L.win.filter(r=>r.med===2)];
+    const cols=order.map(r=>col(r,li));
+    stage.replaceChildren(
+      h('div',{class:'ms-month'},cap(ymLabel(ym))+(live&&!demo?' · provisoire':'')),
+      h('div',{class:'ms-lv'},MEDAV_LVN[li]),
+      h('div',{class:'ms-sub'},demo?'Démonstration : aucun niveau n’a encore assez d’athlètes ce mois-ci.':L.n+' athlète'+(L.n>1?'s':'')+' dans ce niveau'),
+      h('div',{class:'ms-pod'},...cols));
+    dots.replaceChildren(...lvls.map((x,j)=>h('i',{class:j===k?'on':'',style:'--dc:'+medRgb(MEDAV_COL[x.i])})));
+    next.textContent=k<lvls.length-1?'Niveau suivant ›':(opt.then?'Continuer':'Terminer');
+    /* avatars d'un coup, puis les médailles : bronze, argent, or */
+    const base=rm?0:700,step=850,ms=[...new Set(order.map(r=>r.med))].sort((a,b)=>b-a);
+    cols.forEach((c,j)=>c._drop(base+ms.indexOf(order[j].med)*step));
+  }
+  document.body.append(ov);document.addEventListener('keydown',esc);
+  draw();
+}
+
 /* Avatars de base (un par sexe, toujours disponibles) : Alpha = garçon, Beta = fille. Pour inverser, échanger les deux noms ci-dessous. */
 const AV_BASE_NAME={h:'Alpha',f:'Beta'};
 /* Chaque avatar a ses propres objets : it.skin = id de l'avatar auquel l'objet est lié (absent = avatars de base Alpha / Beta).
    Les décors (thèmes) valent pour tous les avatars. Un nouvel objet pour Blondie ou Mike : ajouter skin:'skin_blondie' (ou 'skin_mike') à sa ligne. */
-const avFits=(it,sk)=>!it||it.slot==='theme'||it.slot==='skin'||!!it.full||(it.skin||'base')===sk;
+const avFits=(it,sk)=>!it||(it.med?!!AV_NECK[sk]:(it.slot==='theme'||it.slot==='skin'||!!it.full||(it.skin||'base')===sk)); /* médailles : Mike et Blondie seulement */
 /* image « personnage entier » portée : l'avatar à gagner, sinon le déguisement */
 const avFull=e=>{const c=AV_BY[e.costume];if(c&&c.full&&c.img)return c;const s=AV_BY[e.skin];if(s&&s.img)return s;return c&&c.img?c:null;};
 /* yeux (gauche x,y, droit x,y, repère 480x968) des avatars dont viennent les chapeaux : sert à recaler un chapeau sur la tête d'une tenue complète */
@@ -14684,6 +14867,7 @@ function avTenueSvg(co,eq,sx){
       g+='<g transform="'+avMx(avSim(L.p,L.q))+'"><g clip-path="url(#avc-lg-'+id+'-'+i+')">'+img(tat.ovl)+'</g></g>';});
     body+='<g mask="url(#avc-sk-'+id+')">'+g+'</g>';
   }
+  {const md=AV_BY[eq.wrist];if(md&&md.med&&co.ref&&co.eyes&&AV_EYES[co.ref])body+=avMedSvg(md,co.ref,avSim(AV_EYES[co.ref],co.eyes));} /* médaille au cou de la tenue */
   for(const [k,it] of hats){
     if(it.ovl&&it.cut&&cut){
       const m=avSim(it.eyes||AV_EYES[it.skin],co.eyes),pt=(x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]].map(v=>Math.round(v*10)/10).join(' ');
@@ -14763,6 +14947,7 @@ const AV_PUB={hat_noel_mike:'Bonnet de Noël : enregistre une séance entre le 1
 /* peut-on gagner cet objet sur la saison en cours ? */
 function avStatus(it,own){
   if(own.has(it.id))return ['✓ Déjà débloqué.',true];
+  if(it.med)return ['🏅 À gagner chaque mois sur le podium du classement du mois ('+MEDAV_LVN[it.med.lv]+').',true];
   if(shopEntry(it.id))return ['🛒 En vente dans le Shop : '+shopEntry(it.id).price+' coins.',true];
   if(avOff(it))return ['✗ Pas obtenable pour l’instant : cet objet est désactivé.',false];
   {const g=xmasOf(it.id);if(g){const md=todayStr().slice(5),ok=md<=g.to;return [ok?'✓ Obtenable : enregistre une séance '+g.txt+'.':'✗ Plus obtenable cette année : la période '+g.txt+' est passée.',ok];}}
@@ -14853,6 +15038,7 @@ const avOwned=uid=>{const o=new Set(Object.keys(avState().earned[uid]||{}));cons
   for(const id of Object.keys(lg.shopBuy||{}))if(AV_BY[id])o.add(id); /* achetés au shop */
   /* déguisements : jamais possédés par le sexe opposé (vampire = garçons, sorcière = filles), même offerts par une récompense */
   if(!(S.owner&&uid===S.uid)){const sx=avSexOf(uid);for(const id of Array.from(o)){const it=AV_BY[id];if(it&&(it.slot==='costume'||it.slot==='skin')&&!avSexOk(it,sx))o.delete(id);}}
+  {const mo=medOwnMap()[uid];if(mo)mo.forEach(id=>o.add(id));} /* médailles du mois remportées */
   return o;};
 function avEq(uid){
   const own=avOwned(uid),a=(S.logs[uid]&&S.logs[uid].avatar)||{},o={},preview=a._preview||{},now=Date.now();
@@ -14944,7 +15130,7 @@ function avOverlay(sx,eq){
   let g='';
   const co=avFull(eq);
   if(co&&co.full){keepImg(co.img);return avTenueSvg(co,eq,sx);}
-  if(co){keepImg(co.img);return '<svg viewBox="0 0 '+AV_W+' '+AV_H+'" aria-hidden="true">'+avBaseImg(co.img,co.slot==='skin'&&avCut(eq))+(co.slot==='skin'?avOvl(eq):'')+'</svg>';}
+  if(co){keepImg(co.img);return '<svg viewBox="0 0 '+AV_W+' '+AV_H+'" aria-hidden="true">'+avBaseImg(co.img,co.slot==='skin'&&avCut(eq))+(co.slot==='skin'?avOvl(eq)+avMedSvg(AV_BY[eq.wrist],co.id,null):'')+'</svg>';}
   const sh=AV_BY[eq.shirt];
   if(sh&&sh.emb)g+='<g transform="translate('+AV_CHEST[sx].x+' '+AV_CHEST[sx].y+')">'+sh.emb(sx)+'</g>';
   const hd=AV_BY[eq.hand];
@@ -15010,7 +15196,8 @@ function avatarElRaw(sx,eq,width,onclick,label,world){
 function avIcon(it){
   const d=document.createElement('div');
   let vb,g;
-  if(it.ovl&&it.iconVb){vb=it.iconVb;const sk=AV_BY[it.skin];g=(sk&&sk.img?avBaseImg(sk.img,!!it.cut):'')+'<image href="'+it.ovl+'" x="0" y="0" width="'+AV_W+'" height="'+AV_H+'"/>';}
+  if(it.med){vb='0 0 150 190';g='<image href="'+it.img+'" x="0" y="0" width="150" height="190"/>';}
+  else if(it.ovl&&it.iconVb){vb=it.iconVb;const sk=AV_BY[it.skin];g=(sk&&sk.img?avBaseImg(sk.img,!!it.cut):'')+'<image href="'+it.ovl+'" x="0" y="0" width="'+AV_W+'" height="'+AV_H+'"/>';}
   else if(it.slot==='shirt'){vb='-50 -45 100 95';g='<path d="M-34-30L-14-38Q0-26 14-38L34-30L46-6L29 0L29 40H-29L-29 0L-46-6Z" fill="'+it.c+'" '+svgS(3)+'/>'+(it.c2?'<path d="M-29 8H29V18H-29Z" fill="'+it.c2+'"/>':'')+(it.emb?'<g transform="translate(0 8) scale(.6)">'+it.emb()+'</g>':'');}
   else if(it.slot==='pants'){vb='-50 -45 100 95';g=it.long?'<path d="M-26-36H26L31 44H7L0-4L-7 44H-31Z" fill="'+it.c+'" '+svgS(3)+'/>':'<path d="M-30-30H30L35 18H6L0-4L-6 18H-35Z" fill="'+it.c+'" '+svgS(3)+'/>';}
   else if(it.slot==='hand'){vb='-48 -46 96 96';g='<g transform="scale(.62) translate(0 -8)">'+it.art()+'</g>';}
@@ -15037,6 +15224,7 @@ function avatarCard(){
 /* écran « Mon avatar » façon néon orange : icônes des catégories */
 const AVSVG=(d,sz)=>{const e=document.createElement('span');e.className='av-svg';e.innerHTML='<svg viewBox="0 0 24 24" width="'+(sz||26)+'" height="'+(sz||26)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';return e;};
 const AV_SLOT_ICO={
+  wrist:'<path d="M8 2l3 8M16 2l-3 8"/><circle cx="12" cy="15.5" r="5.5"/><path d="M12 13v5"/>',
   skin:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   hat:'<path d="M3 16h18M7 16c0-6 2-9 5-9s5 3 5 9"/>',
   crown:'<path d="M3 18l-1-11 6 5 4-8 4 8 6-5-1 11z"/>',
@@ -15073,6 +15261,7 @@ function openAvatar(uid){
     const uid=S.uid,lg=S.logs[uid]||{},av=Object.assign({},lg.avatar||{}),preview=Object.assign({},av._preview||{});
     const earned=new Set(Object.keys((avState().earned||{})[uid]||{}));
     for(const bid of Object.keys((S.logs[uid]||{}).shopBuy||{}))earned.add(bid);
+    {const mo=medOwnMap()[uid];if(mo)mo.forEach(x=>earned.add(x));}
     if(eq[it.slot]===it.id){
       delete eq[it.slot];delete av[it.slot];delete preview[it.slot];
     }else{
@@ -15111,13 +15300,13 @@ function openAvatar(uid){
       inv.replaceChildren(
         h('div',{class:'av-ih'},h('span',{class:'av-ihl'},AVSVG(AV_ICO_CUBE,30),h('b',{},'Inventaire'),h('i',{},'•'),h('b',{class:'o'},String(own.size)),h('b',{},own.size>1?'objets':'objet')),
           Object.keys(eq).some(k=>k!=='skin')?h('button',{class:'av-x',type:'button',onclick:()=>{const cu=(S.logs[S.uid]&&S.logs[S.uid].avatar)||{},nv={};if(cu.skin){nv.skin=cu.skin;if(cu._preview&&cu._preview.skin)nv._preview={skin:cu._preview.skin};}for(const k of Object.keys(eq))if(k!=='skin')delete eq[k];big.set(eq);S.logs[S.uid]=Object.assign({},S.logs[S.uid]||{},{avatar:nv});saveLog({avatar:nv});try{chInc('avatar');}catch(e){}drawScene();applyTheme();drawInv();}},AVSVG(AV_ICO_REFRESH,20),'Tout retirer'):null),
-        h('div',{class:'av-cats'},AV_UI_SLOTS.map(([k,l])=>h('button',{type:'button',class:'av-cat',id:'avtab-'+k,onclick:()=>{slot=k;drawInv();}},
+        h('div',{class:'av-cats'},AV_UI_SLOTS.filter(([k])=>k!=='wrist'||AV_INV.some(x=>avInSlot(x,k)&&vis(x))).map(([k,l])=>h('button',{type:'button',class:'av-cat',id:'avtab-'+k,onclick:()=>{slot=k;drawInv();}},
           AVSVG(AV_SLOT_ICO[k]||'<circle cx="12" cy="12" r="8"/>',30),
-          h('span',{class:'av-cat-t'},l+' ('+AV_ITEMS.filter(x=>avInSlot(x,k)&&own.has(x.id)&&vis(x)).length+'/'+AV_ITEMS.filter(x=>avInSlot(x,k)&&vis(x)).length+')'),
+          h('span',{class:'av-cat-t'},l+' ('+AV_INV.filter(x=>avInSlot(x,k)&&own.has(x.id)&&vis(x)).length+'/'+AV_INV.filter(x=>avInSlot(x,k)&&vis(x)).length+')'),
           AVSVG(AV_ICO_CHEV,18)))));
       return;}
     tipbox.hidden=true;
-    const items=AV_ITEMS.filter(x=>avInSlot(x,slot)&&vis(x));
+    const items=AV_INV.filter(x=>avInSlot(x,slot)&&vis(x));
     const bn=AV_BASE_NAME[sx]||'Avatar',baseTile=slot==='skin'?h('div',{class:'avcell'},h('button',{type:'button',class:'avit',id:'avit-base','aria-pressed':eq.skin?'false':'true',onclick:()=>{if(eq.skin)equip(AV_BY[eq.skin]);}},avatarEl(sx,{},56,null,bn),h('span',{},bn))):null;
     const q=it=>h('button',{type:'button',class:'avq',id:'avq-'+it.id,'aria-label':'Comment obtenir '+it.name,'aria-expanded':info===it.id?'true':'false',onclick:()=>{info=info===it.id?null:it.id;drawInv();}},'?');
     const cur=info&&AV_BY[info]&&avInSlot(AV_BY[info],slot)?AV_BY[info]:null,st=cur?avStatus(cur,own):null;
@@ -20814,6 +21003,7 @@ const coinPatch=(uid,date)=>{
 };
 /* un objet du catalogue sans condition d'obtention (ajouté pour le shop) : jamais gagné par la progression */
 for(const it of AV_ITEMS)if(!AV_OBJ[it.id])AV_OBJ[it.id]={d:'À acheter dans le Shop, avec des coins.',test:()=>false};
+for(const it of MED_ITEMS)AV_OBJ[it.id]={d:medHow(it),test:()=>false};
 /* pastille de l'en-tête : solde de coins */
 /* coins : la pièce et le nombre, sans fond, à cheval sur l'icône Shop de la barre du bas. Au-dessus de 100 coins, ils s'agitent une fois par minute (à dépenser !). */
 function updateCoinChip(){const el=document.querySelector('.tab-coin');if(el)coinChipPaint(el);const hc=document.querySelector('.hdr-coin');if(hc)hdrCoinPaint(hc);}
