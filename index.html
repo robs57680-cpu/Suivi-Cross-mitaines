@@ -5182,13 +5182,19 @@ function cleanNullText(root){
 /* Le SDK Firebase est chargé en dynamique : la page s'affiche tout de suite, même si le réseau est lent.
    Au bout de 3 s sans réponse, l'appli bascule en mode cache (dernières données enregistrées sur l'appareil). */
 let firebaseConfig=null,appCheckSiteKey=null,initializeAppCheck=null,ReCaptchaEnterpriseProvider=null,CustomProvider=null,initializeApp,getAuth,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,GoogleAuthProvider,signInWithPopup,signInWithCredential,deleteUser,EmailAuthProvider,reauthenticateWithCredential,OAuthProvider,reauthenticateWithPopup,revokeAccessToken,getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,deleteDoc,disableNetwork,enableNetwork,query,orderBy,limit,where,getDocs,getDoc,documentId;
-const FB_URL='https://www.gstatic.com/firebasejs/10.14.1/';
+const FB_CDN='https://www.gstatic.com/firebasejs/10.14.1/';
+const FB_NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const FB_URL=FB_NATIVE?'./assets/fb/':FB_CDN; /* 2026-11-30.5 : appli native → SDK embarqué (assets/fb, 12.19.0), plus de téléchargement au démarrage */
 /* 2026-11-30.4 : chronométrage du démarrage (ms depuis l'ouverture) : SDK chargé, App Check, connexion (auth), données prêtes.
    Démarrage de plus de 8 s : alerte au coach (Coach › Bugs) avec le détail, une fois par jour et par appareil. */
 const BOOT={t0:Date.now(),acN:0,acTo:0};
 const bootMs=()=>Date.now()-BOOT.t0;
 const sdkPromise=(async()=>{
-  const [cfg,a,u,f,ac]=await Promise.all([import('./firebase-config.js').catch(()=>({})),import(FB_URL+'firebase-app.js'),import(FB_URL+'firebase-auth.js'),import(FB_URL+'firebase-firestore.js'),import(FB_URL+'firebase-app-check.js').catch(()=>({}))]);
+  const fbLoad=base=>Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js'),import(base+'firebase-app-check.js').catch(()=>({}))]);
+  let mods;
+  try{mods=await fbLoad(FB_URL);}catch(e){if(FB_URL===FB_CDN)throw e;window.__dbg&&window.__dbg('SDK embarqué introuvable, version en ligne',e);BOOT.sdkCdn=true;mods=await fbLoad(FB_CDN);}
+  const cfg=await import('./firebase-config.js').catch(()=>({}));
+  const [a,u,f,ac]=mods;
   firebaseConfig=cfg.firebaseConfig||null;
   BOOT.sdk=bootMs();window.__fbState='sdk chargé';window.__dbg&&window.__dbg('SDK Firebase chargé ; firebase-config.js '+(cfg.firebaseConfig?'trouvé':'ABSENT ou vide')+' ; clé App Check '+(cfg.appCheckSiteKey?'oui':'non'));
   /* App Check (anti-abus) : actif seulement si firebase-config.js exporte appCheckSiteKey ; sans clé, l'appli fonctionne comme avant */
@@ -5304,7 +5310,7 @@ function makeDb(fdb){
 
 (function(){
 'use strict';
-const APP_VERSION='2026-11-30.4';
+const APP_VERSION='2026-11-30.5';
 
 /* ---------- utilitaires ---------- */
 const $=(s)=>document.querySelector(s);
@@ -10263,9 +10269,9 @@ const actAt=t=>{const d=new Date(t);if(!t||isNaN(d))return '';const m=Math.round
    activity/{uid} : noon = pas de 0 h à 12 h (exacts, relus dans Santé), y = {day, steps} = total exact d'hier.
    Classement figé par le script de notifications (GitHub Notifs-app) dans config/stepsWin = {days:{'AAAA-MM-JJ':{noon:[{uid,steps,spins}],day:[…]}}} :
    avant midi au 1er passage après 12 h, journée à minuit. Rappels à 11 h et à 20 h.
-   Récompense : tours de roue gratuits (3 / 2 / 1 par défaut), réglables dans Coach › Défis (config/challenges.steps = {on, noon:[1er,2e,3e], day:[…]}).
+   Récompense : tours de roue gratuits (1 / 0 / 0 par défaut), réglables dans Coach › Défis (config/challenges.steps = {on, noon:[1er,2e,3e], day:[…]}).
    Chaque tour gagné : clé coinGot « sw:AAAA-MM-JJ:noon|day:n » = coins gagnés (Relance = on retente, rien n'est écrit). À récupérer pendant 7 jours. */
-const SW_DEF=[3,2,1];
+const SW_DEF=[1,0,0]; /* par défaut : 1 tour de roue au 1er seulement (réglable dans Coach › Défis) */
 const SW_LBL={noon:'défi des pas avant midi',day:'défi des pas de la journée'};
 function swCfg(){
   const c=(S.chCfg&&S.chCfg.steps)||{};
@@ -22140,6 +22146,7 @@ function tourLayout(fresh){
 function steps2dots(n,i){return Array.from({length:n},(_,k)=>h('i',{class:k===i?'on':''}));}
 
 /* ======================================================================
+   2026-11-30.5 : défis des pas : 1 tour de roue au 1er seulement par défaut ; appli native : SDK Firebase embarqué (assets/fb) au lieu d'être téléchargé à chaque lancement
    2026-11-30.4 : chargement : jeton App Check natif abandonné après 4 s (Firebase ne reste plus bloqué), bouton « Relancer le chargement » après 12 s, alerte coach « Démarrage lent » (> 8 s) avec le détail des étapes
    2026-11-30.3 : défi des pas de la journée : classement arrêté à minuit (textes)
    2026-11-30.2 : défis des pas (Top de la communauté) : « avant midi » et « journée », podium récompensé en tours de roue gratuits (3 / 2 / 1, réglables dans Coach › Défis), classement figé par le script de notifications (config/stepsWin), rappels à 11 h et 20 h, rappel du bonus quotidien à 16 h
@@ -22932,7 +22939,7 @@ function bootReport(){
     const k='bs-bootrep-'+todayStr();if(localStorage.getItem(k))return;localStorage.setItem(k,'1');BOOT._sent=true;
     const plat=(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform())||'web';
     const c=navigator.connection||{},sec=v=>v==null?'?':(Math.round(v/100)/10).toLocaleString('fr-FR')+' s';
-    coachAlert(S.uid,'Démarrage lent',plat+' · version '+APP_VERSION+' · prêt en '+sec(tot)+' (SDK '+sec(BOOT.sdk)+', connexion '+sec(BOOT.auth)+
+    coachAlert(S.uid,'Démarrage lent',plat+' · version '+APP_VERSION+' · prêt en '+sec(tot)+' (SDK '+(BOOT.sdkCdn?'en ligne ':FB_NATIVE?'embarqué ':'')+sec(BOOT.sdk)+', connexion '+sec(BOOT.auth)+
       ', App Check '+(BOOT.ac==null?'non utilisé':BOOT.ac<0?'abandonné après '+sec(-BOOT.ac):sec(BOOT.ac))+(BOOT.acTo?' · '+BOOT.acTo+' délai(s) App Check dépassé(s)':'')+
       ')'+(BOOT.cache?' · affiché depuis le cache':'')+' · réseau '+(c.effectiveType||'?')+(c.downlink?' '+c.downlink+' Mb/s':'')+(c.rtt?' '+c.rtt+' ms':''));
   }catch(e){}
