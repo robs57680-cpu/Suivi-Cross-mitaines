@@ -5300,7 +5300,7 @@ function makeDb(fdb){
 
 (function(){
 'use strict';
-const APP_VERSION='2026-11-30.2';
+const APP_VERSION='2026-11-30.3';
 
 /* ---------- utilitaires ---------- */
 const $=(s)=>document.querySelector(s);
@@ -10182,7 +10182,7 @@ function actSync(){
   const cl=v=>Math.min(200000,Math.max(0,Math.round(v)));
   const o={day:d.day,steps:cl(d.steps),at:new Date().toISOString()};
   if(Number.isFinite(d.noon))o.noon=cl(d.noon); /* défi des pas avant midi */
-  if(d.yOk&&Number.isFinite(d.ySteps))o.y={day:addDays(d.day,-1),steps:cl(d.ySteps)}; /* défi des pas de la journée : total exact d'hier (classement figé le lendemain matin) */
+  if(d.yOk&&Number.isFinite(d.ySteps))o.y={day:addDays(d.day,-1),steps:cl(d.ySteps)}; /* défi des pas de la journée : total exact d'hier (classement figé à minuit) */
   try{S.db.doc('activity/'+S.uid).set(o).catch(()=>{});}catch(e){}
 }
 /* relecture des pas à la connexion et à chaque retour dans l'appli, quel que soit l'onglet (sans attendre l'affichage du fil) */
@@ -10254,7 +10254,7 @@ const actAt=t=>{const d=new Date(t);if(!t||isNaN(d))return '';const m=Math.round
    Deux défis quotidiens pour ceux qui ont relié Apple Santé / Health Connect : « avant midi » (pas de 0 h à 12 h) et « journée » (pas de toute la journée).
    activity/{uid} : noon = pas de 0 h à 12 h (exacts, relus dans Santé), y = {day, steps} = total exact d'hier.
    Classement figé par le script de notifications (GitHub Notifs-app) dans config/stepsWin = {days:{'AAAA-MM-JJ':{noon:[{uid,steps,spins}],day:[…]}}} :
-   avant midi au 1er passage après 12 h, journée le lendemain à partir de 7 h. Rappels à 11 h et à 20 h.
+   avant midi au 1er passage après 12 h, journée à minuit. Rappels à 11 h et à 20 h.
    Récompense : tours de roue gratuits (3 / 2 / 1 par défaut), réglables dans Coach › Défis (config/challenges.steps = {on, noon:[1er,2e,3e], day:[…]}).
    Chaque tour gagné : clé coinGot « sw:AAAA-MM-JJ:noon|day:n » = coins gagnés (Relance = on retente, rien n'est écrit). À récupérer pendant 7 jours. */
 const SW_DEF=[3,2,1];
@@ -10353,7 +10353,7 @@ function actCommSheet(){
       cfg.on?h('div',{class:'sw-exp'},
         h('b',{},k==='noon'?'Défi des pas avant midi':'Défi des pas de la journée'),
         h('p',{},k==='noon'?'Fais le plus de pas entre minuit et midi. Le classement est arrêté à midi : ouvre Box Score le matin pour mettre tes pas à jour (rappel à 11 h).'
-          :'Fais le plus de pas sur toute la journée. Ouvre Box Score le soir pour mettre tes pas à jour (rappel à 20 h). Le classement est arrêté le lendemain matin.'),
+          :'Fais le plus de pas sur toute la journée. Ouvre Box Score le soir pour mettre tes pas à jour (rappel à 20 h). Le classement est arrêté à minuit, résultat le lendemain matin.'),
         h('div',{class:'sw-rew'},[0,1,2].filter(i=>rew[i]>0).map(i=>h('span',{},swMed(i+1)+' '+swTours(rew[i])))),
         k==='noon'&&!early?h('span',{class:'sw-st'},'⏱️ Classement arrêté à midi'):null,
         res&&res.length?h('p',{class:'sw-res'},'Résultat '+(rd===today?'de ce matin':'d’hier')+' : '+res.map((x,i)=>swMed(i+1)+' '+swName(x.uid)+' ('+nfr(Number(x.steps)||0)+')').join(' · ')):null):null,
@@ -22132,6 +22132,7 @@ function tourLayout(fresh){
 function steps2dots(n,i){return Array.from({length:n},(_,k)=>h('i',{class:k===i?'on':''}));}
 
 /* ======================================================================
+   2026-11-30.3 : défi des pas de la journée : classement arrêté à minuit (textes)
    2026-11-30.2 : défis des pas (Top de la communauté) : « avant midi » et « journée », podium récompensé en tours de roue gratuits (3 / 2 / 1, réglables dans Coach › Défis), classement figé par le script de notifications (config/stepsWin), rappels à 11 h et 20 h, rappel du bonus quotidien à 16 h
    2026-11-30.1 : tuto : écran d'accueil qui annonce la récompense (1 point dans la barre d'XP = premiers avatars débloqués + 50 coins), confirmation avant de passer le tuto, barre de progression, « Refaire le tutoriel » dans le menu (récompense toujours disponible tant qu'elle n'est pas récupérée)
    2026-11-27.11 : première connexion : pseudo par défaut (« Athlète1234 », bandeau « Modifie ton pseudo »), tuto lancé tout de suite ; bonus quotidien, résumé de la semaine, cérémonie, récompenses, annonces, jokers bloqués tant que le tuto n'est pas fini
@@ -22447,7 +22448,7 @@ function chalCoach(){
         h('div',{class:'row',style:'gap:10px;flex-wrap:wrap'},[0,1,2].map(i=>h('label',{class:'chc-f'},h('span',{},swMed(i+1)+' tours de roue'),
           h('input',{type:'text',inputmode:'numeric',id:'sw-'+k+'-'+(i+1),value:String(sp[k][i]),style:'width:70px',oninput:e=>{sp[k][i]=e.target.value;}})))));
       return h('section',{class:'card stack'},h('h2',{class:'h2'},'👟 Défis des pas (Top de la communauté)'),
-        h('p',{class:'hint'},'Tous les jours, pour les athlètes qui ont relié Apple Santé ou Health Connect : « avant midi » (pas de minuit à midi, classement arrêté à midi) et « journée » (pas de toute la journée, classement arrêté le lendemain à 7 h). Le podium gagne des tours de roue gratuits (0 = rien pour cette place), à récupérer dans « Top de la communauté » pendant 7 jours. Rappels envoyés à 11 h et à 20 h. Le montant est celui enregistré au moment où le classement est arrêté. À activer quand la mise à jour de l’appli est en ligne (iOS et Android) : sans elle, les gagnants ne pourraient pas récupérer leurs tours.'),
+        h('p',{class:'hint'},'Tous les jours, pour les athlètes qui ont relié Apple Santé ou Health Connect : « avant midi » (pas de minuit à midi, classement arrêté à midi) et « journée » (pas de toute la journée, classement arrêté à minuit, podium prévenu le lendemain à 8 h). Le podium gagne des tours de roue gratuits (0 = rien pour cette place), à récupérer dans « Top de la communauté » pendant 7 jours. Rappels envoyés à 11 h et à 20 h. Le montant est celui enregistré au moment où le classement est arrêté. À activer quand la mise à jour de l’appli est en ligne (iOS et Android) : sans elle, les gagnants ne pourraient pas récupérer leurs tours.'),
         h('label',{class:'row',style:'gap:6px;align-items:center'},h('input',{type:'checkbox',id:'sw-on',checked:sp.on===true,onchange:e=>{sp.on=e.target.checked;}}),h('span',{},'Défis des pas activés')),
         row('noon','☀️ Avant midi'),row('day','🌙 Journée'));})(),
     poolSec,
