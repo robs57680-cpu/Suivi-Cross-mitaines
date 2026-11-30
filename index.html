@@ -3139,6 +3139,29 @@ body:has(.stack.sx)::before{opacity:0}
 .act-rank b{font-family:'Barlow Condensed',var(--f-body);font-size:18px;color:#22D3E6}
 .act-rank .act-at{display:block;font-size:11px;opacity:.55;font-weight:400;margin-top:1px}
 .act-rank em{font-style:normal;font-family:'Barlow Condensed',var(--f-body);font-weight:700}
+/* 2026-11-30.2 : défis des pas (Top de la communauté) */
+.sw-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#1E2125;border-radius:12px;padding:4px}
+.sw-tabs button{border:0;border-radius:9px;padding:8px 6px;background:transparent;color:#B9B9C2;font-weight:700;font-size:14px;cursor:pointer}
+.sw-tabs button.on{background:linear-gradient(90deg,#FF2D6F,#FF5A7A);color:#fff}
+.sw-exp{background:#1E2125;border:1px solid #2B2F34;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sw-exp b{font-size:15px}
+.sw-exp p{margin:0;font-size:13px;color:#C9C9D1;line-height:1.35}
+.sw-rew{display:flex;flex-wrap:wrap;gap:6px}
+.sw-rew span{background:#26292E;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.sw-st{font-size:12.5px;color:#F5B82E;font-weight:700}
+.sw-res{font-size:12.5px;color:#C9C9D1;margin:0}
+.sw-claim{display:flex;flex-direction:column;gap:6px}
+.act-rank li.sw-pod b{font-size:17px}
+.act-i .sw-dot{position:absolute;top:-6px;right:-4px;font-size:16px;filter:drop-shadow(0 0 4px rgba(245,184,46,.8));animation:swDot 1.6s ease-in-out infinite}
+.act-i{position:relative}
+@keyframes swDot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+.sw-pop{align-items:center;text-align:center;padding:18px 18px 16px}
+.sw-pop .sw-med{font-size:54px;line-height:1}
+.sw-pop .sw-t{font-size:20px;font-family:'Barlow Condensed',var(--f-body);font-weight:800;letter-spacing:.2px}
+.sw-pop .sw-s{color:#C9C9D1;font-size:14px}
+.sw-pop .sw-r{color:#F5B82E;font-weight:700;font-size:14px}
+.sw-pop .wh{width:150px;margin:4px auto}
+.sw-pop .btn{width:100%}
 .feed-metric.fm-hr b{color:#FF3B5C}
 .story-ov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:calc(var(--sat,0px) + 10px) 12px max(12px,env(safe-area-inset-bottom))}
 .ld-kg{color:var(--accent,#FF4B27);font-weight:800;white-space:nowrap}
@@ -3588,6 +3611,9 @@ body:has(#sx-date) #tour-help{display:none}
 .tug-b h3{margin:0 0 4px;font-family:'Barlow Condensed',var(--f-body);font-weight:800;font-size:22px;line-height:1.05;text-transform:uppercase;color:#fff}
 .tug-b .tx{margin:0;font-size:14.5px;line-height:1.4;color:#E9E4DB}
 .tug-b .nx{width:100%;margin-top:10px}
+.tug-b .tup{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tug-b .tup i{flex:1;height:5px;border-radius:3px;background:#3a302a;overflow:hidden;display:block}.tug-b .tup i b{display:block;height:100%;background:#FF4B27;border-radius:3px;transition:width .35s ease}.tug-b .tup span{font:700 11px var(--f-mono,monospace);color:#A9A59C}
+.tug-b .rw{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px}.tug-b .rw div{display:flex;align-items:center;gap:10px;background:#221a15;border:1px solid #3a302a;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3}.tug-b .rw div b{font-size:22px;flex:none}.tug-b .rw.got div{opacity:.55}
+.tug-b .cf{display:flex;gap:8px;margin-top:10px}.tug-b .cf .btn{flex:1}
 .tug-b .sk{display:block;margin:4px 0 0 auto;padding:6px 0 0;background:none;border:0;color:#A9A59C;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
 .tu-glow{animation:tuGlow 1.1s ease-in-out infinite!important}
 @keyframes tuGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,75,39,.9),0 0 12px rgba(255,75,39,.55)}50%{box-shadow:0 0 0 8px rgba(255,75,39,0),0 0 28px rgba(255,170,110,.95)}}
@@ -5274,7 +5300,7 @@ function makeDb(fdb){
 
 (function(){
 'use strict';
-const APP_VERSION='2026-11-29.6';
+const APP_VERSION='2026-11-30.2';
 
 /* ---------- utilitaires ---------- */
 const $=(s)=>document.querySelector(s);
@@ -7930,7 +7956,7 @@ function renderInner(force){
   document.querySelectorAll('.bubs.rxfloat').forEach(x=>x.remove());
   const rxLayer=rxReceived();if(rxLayer)document.body.append(rxLayer);
   {const tb=document.querySelector('.tabs');if(tb)document.documentElement.style.setProperty('--tabh',tb.offsetHeight+'px');}
-  setTimeout(maybeCeremony,400);setTimeout(maybeMedals,1000);setTimeout(maybeFreeze,600);setTimeout(maybeRewardPopup,450);setTimeout(maybeAvatarUnlockPopup,750);setTimeout(maybeAnnouncement,900);setTimeout(maybeJokerPrompt,1100);setTimeout(maybeDailyBonus,1300);setTimeout(maybeTour,tuHold()&&!S.tu?500:1600);if(tourEl)setTimeout(tourLayout,60);
+  setTimeout(maybeCeremony,400);setTimeout(maybeMedals,1000);setTimeout(maybeFreeze,600);setTimeout(maybeRewardPopup,450);setTimeout(maybeAvatarUnlockPopup,750);setTimeout(maybeAnnouncement,900);setTimeout(maybeJokerPrompt,1100);setTimeout(maybeDailyBonus,1300);setTimeout(maybeStepsWin,1700);setTimeout(maybeTour,tuHold()&&!S.tu?500:1600);if(tourEl)setTimeout(tourLayout,60);
 }
 
 function banners(){
@@ -10134,10 +10160,12 @@ function hkDayLoad(){
   const now=new Date(),d0=new Date(now);d0.setHours(0,0,0,0);
   const y0=new Date(d0.getTime()-864e5),yNow=d0; /* insight : la journée d'hier ENTIÈRE (et non hier à la même heure) */
   const from=d0.toISOString(),to=now.toISOString();
-  Promise.all([hkSum('steps',from,to),hkSum('distance',from,to),hkSum('calories',from,to),hkSum('steps',y0.toISOString(),yNow.toISOString())])
-  .then(([steps,dist,kcal,ySteps])=>{
+  const n12=new Date(d0);n12.setHours(12,0,0,0);const afterNoon=now>=n12; /* défi des pas avant midi : pas de 0 h à 12 h (exacts, même relus l'après-midi) */
+  Promise.all([hkSum('steps',from,to),hkSum('distance',from,to),hkSum('calories',from,to),hkSum('steps',y0.toISOString(),yNow.toISOString()),afterNoon?hkSum('steps',from,n12.toISOString()):Promise.resolve(null)])
+  .then(([steps,dist,kcal,ySteps,noon])=>{
     if(steps==null){if(!(S.hkDay&&S.hkDay.day===todayStr()))S.hkDay=null;return;} /* lecture Santé impossible (téléphone verrouillé…) : on garde les derniers pas, on n'envoie pas 0 */
-    S.hkDay={steps:Math.round(steps||0),km:(dist||0)/1000,kcal:Math.round(kcal||0),ySteps:Math.round(ySteps||0),day:todayStr()};
+    const st=Math.round(steps||0);
+    S.hkDay={steps:st,km:(dist||0)/1000,kcal:Math.round(kcal||0),ySteps:Math.round(ySteps||0),noon:afterNoon?(noon==null?null:Math.min(st,Math.round(noon))):st,yOk:ySteps!=null,day:todayStr()};
     S._hkDayAt=Date.now();actSync();
   }).catch(()=>{}).finally(()=>{S._hkDayBusy=false;if(S.tab==='feed')scheduleRender();});
 }
@@ -10151,7 +10179,11 @@ function actSync(){
   const last=S._actSent||{};
   if(last.day===d.day&&Math.abs(d.steps-last.steps)<200&&Date.now()-(last.at||0)<6e5)return;
   S._actSent={day:d.day,steps:d.steps,at:Date.now()};
-  try{S.db.doc('activity/'+S.uid).set({day:d.day,steps:Math.min(200000,Math.max(0,Math.round(d.steps))),at:new Date().toISOString()}).catch(()=>{});}catch(e){}
+  const cl=v=>Math.min(200000,Math.max(0,Math.round(v)));
+  const o={day:d.day,steps:cl(d.steps),at:new Date().toISOString()};
+  if(Number.isFinite(d.noon))o.noon=cl(d.noon); /* défi des pas avant midi */
+  if(d.yOk&&Number.isFinite(d.ySteps))o.y={day:addDays(d.day,-1),steps:cl(d.ySteps)}; /* défi des pas de la journée : total exact d'hier (classement figé le lendemain matin) */
+  try{S.db.doc('activity/'+S.uid).set(o).catch(()=>{});}catch(e){}
 }
 /* relecture des pas à la connexion et à chaque retour dans l'appli, quel que soit l'onglet (sans attendre l'affichage du fil) */
 function actRefresh(){
@@ -10218,14 +10250,120 @@ function actGoalSheet(){
 /* classement du jour (pas) */
 const actAt=t=>{const d=new Date(t);if(!t||isNaN(d))return '';const m=Math.round((Date.now()-d)/6e4);
   return m<2?'à jour':m<60?'màj il y a '+m+' min':'màj à '+d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0');};
+/* ---------- 2026-11-30.2 : DÉFIS DES PAS (Top de la communauté) ----------
+   Deux défis quotidiens pour ceux qui ont relié Apple Santé / Health Connect : « avant midi » (pas de 0 h à 12 h) et « journée » (pas de toute la journée).
+   activity/{uid} : noon = pas de 0 h à 12 h (exacts, relus dans Santé), y = {day, steps} = total exact d'hier.
+   Classement figé par le script de notifications (GitHub Notifs-app) dans config/stepsWin = {days:{'AAAA-MM-JJ':{noon:[{uid,steps,spins}],day:[…]}}} :
+   avant midi au 1er passage après 12 h, journée le lendemain à partir de 7 h. Rappels à 11 h et à 20 h.
+   Récompense : tours de roue gratuits (3 / 2 / 1 par défaut), réglables dans Coach › Défis (config/challenges.steps = {on, noon:[1er,2e,3e], day:[…]}).
+   Chaque tour gagné : clé coinGot « sw:AAAA-MM-JJ:noon|day:n » = coins gagnés (Relance = on retente, rien n'est écrit). À récupérer pendant 7 jours. */
+const SW_DEF=[3,2,1];
+const SW_LBL={noon:'défi des pas avant midi',day:'défi des pas de la journée'};
+function swCfg(){
+  const c=(S.chCfg&&S.chCfg.steps)||{};
+  const arr=a=>[0,1,2].map(i=>{const v=Math.round(Number((a||[])[i]));return Number.isFinite(v)&&v>=0?Math.min(10,v):SW_DEF[i];});
+  return {on:c.on===true,noon:arr(c.noon),day:arr(c.day),since:typeof c.since==='string'?c.since:''}; /* désactivés tant que le coach ne les a pas activés et enregistrés */
+}
+const swGotKey=(d,k,n)=>'sw:'+d+':'+k+':'+n;
+const swRk=r=>r===1?'1er':r+'e';
+const swMed=r=>['🥇','🥈','🥉'][r-1]||String(r);
+const swTours=n=>n+' tour'+(n>1?'s':'')+' de roue';
+function swPending(){
+  if(!S.uid||!S.stepsWin||S.snapMode)return [];
+  const cg=((S.logs[S.uid]||{}).coinGot)||{},days=S.stepsWin.days||{},min=addDays(todayStr(),-7),out=[];
+  for(const [d,o] of Object.entries(days)){
+    if(d<min||!o)continue;
+    for(const k of ['noon','day']){
+      const l=Array.isArray(o[k])?o[k]:[];const i=l.findIndex(x=>x&&x.uid===S.uid);if(i<0)continue;
+      const sp=Math.max(0,Math.min(10,Math.round(Number(l[i].spins)||0)));
+      let got=0;for(let n=1;n<=sp;n++)if(cg[swGotKey(d,k,n)]!==undefined)got++;
+      if(got<sp)out.push({d,k,rank:i+1,spins:sp,left:sp-got,steps:Number(l[i].steps)||0});
+    }
+  }
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+}
+/* tours de roue gratuits du défi : l'un après l'autre */
+function swSpin(p,after){
+  if(document.querySelector('.wh-ov'))return;
+  const cg=((S.logs[S.uid]||{}).coinGot)||{};let n=1;while(n<=p.spins&&cg[swGotKey(p.d,p.k,n)]!==undefined)n++;
+  if(n>p.spins){if(after)after();return;}
+  const x=wheelPick();let fail=false;
+  const saved=x.c>0?adCoinAdd({[swGotKey(p.d,p.k,n)]:x.c},null).then(ok=>{fail=!ok;return ok;}):Promise.resolve(true);
+  wheelSpin(x,saved,{free:true,again:()=>swSpin(p,after),after:()=>{
+    if(fail){if(after)after();return;}
+    const q=swPending().find(y=>y.d===p.d&&y.k===p.k);
+    if(q)setTimeout(()=>swSpin(q,after),350);else if(after)after();}});
+}
+const swWhen=d=>d===todayStr()?'aujourd’hui':d===addDays(todayStr(),-1)?'hier':'le '+fmtShort(d);
+function swPop(p){
+  if(document.getElementById('sw-ov'))return;
+  const ov=h('div',{class:'ov act-goal-ov',id:'sw-ov',role:'dialog','aria-modal':'true','aria-label':'Récompense du '+SW_LBL[p.k]});
+  const close=()=>{ov.remove();render();};
+  ov.addEventListener('click',ev=>{if(ev.target===ov)close();});
+  ov.append(h('div',{class:'act-goal sw-pop'},
+    h('div',{class:'sw-med','aria-hidden':'true'},swMed(p.rank)),
+    h('b',{class:'sw-t'},'Tu finis '+swRk(p.rank)+' du '+SW_LBL[p.k]+' !'),
+    h('span',{class:'sw-s'},nfr(p.steps)+' pas '+swWhen(p.d)+(p.k==='noon'?' avant midi':'')+'.'),
+    spinArt(),
+    h('span',{class:'sw-r'},p.left<p.spins?'Encore '+swTours(p.left)+' gratuit'+(p.left>1?'s':'')+' à faire':swTours(p.left)+' gratuit'+(p.left>1?'s':'')+' à gagner'),
+    h('button',{type:'button',class:'btn primary story-go',id:'sw-go',onclick:()=>{ov.remove();swSpin(p,()=>render());}},'🎡 Tourner la roue'),
+    h('button',{type:'button',class:'btn wh-later',onclick:close},'Plus tard')));
+  document.body.append(ov);
+}
+/* à l'ouverture : une fenêtre par récompense en attente (une fois par ouverture de l'appli) */
+function maybeStepsWin(){
+  if(!S.uid||S.snapMode)return;
+  if(tuHold()||rankHold()||tourEl||document.querySelector('[aria-modal="true"],.reward-pop,#cer-ov,#tm-ov,.wh-ov'))return;
+  const l=swPending().filter(p=>!(S._swSeen||{})[p.d+':'+p.k]);if(!l.length)return;
+  S._swSeen=Object.assign(S._swSeen||{},{[l[0].d+':'+l[0].k]:1});
+  swPop(l[0]);
+}
+/* classement du moment pour un défi (avant midi : valeur « noon » ; avant 12 h, ce sont les pas du moment) */
+function swList(k){
+  const d=S.hkDay,c=S.comm;if(!d||!c)return null;
+  const early=new Date().getHours()<12;
+  const val=x=>{
+    if(k==='day'||early)return x.steps;
+    if(Number.isFinite(x.noon))return x.noon;
+    const t=x.at?new Date(x.at):null;return t&&!isNaN(t)&&dfmt(t)===c.day&&t.getHours()<12?x.steps:null; /* ancienne version de l'appli : pas envoyés avant midi */
+  };
+  const me={uid:S.uid,steps:k==='day'||early?d.steps:(Number.isFinite(d.noon)?d.noon:d.steps),at:new Date().toISOString()};
+  return c.list.filter(x=>x.uid!==S.uid).map(x=>({uid:x.uid,steps:val(x),at:x.at})).filter(x=>Number.isFinite(x.steps)).concat([me]).sort((a,b)=>b.steps-a.steps);
+}
+const swName=uid=>uid===S.uid?'Toi':((S.logs[uid]&&S.logs[uid].pseudo)||'Athlète');
 function actCommSheet(){
   const cr=commRank();if(!cr)return;
-  const ov=h('div',{class:'ov act-goal-ov',role:'dialog','aria-modal':'true','aria-label':'Classement des pas du jour'});const close=()=>ov.remove();
+  const ov=h('div',{class:'ov act-goal-ov',role:'dialog','aria-modal':'true','aria-label':'Classement des pas du jour'});const close=()=>{ov.remove();};
   ov.addEventListener('click',ev=>{if(ev.target===ov)close();});
-  ov.append(h('div',{class:'act-goal'},
-    h('div',{class:'ov-h'},h('span',{class:'ov-t'},'Pas du jour · communauté'),h('button',{type:'button',class:'ov-x','aria-label':'Fermer',onclick:close},'✕')),
-    h('ol',{class:'act-rank'},cr.list.slice(0,20).map((x,i)=>h('li',{class:x.uid===S.uid?'me':''},h('b',{},String(i+1)),h('span',{},x.uid===S.uid?'Toi':((S.logs[x.uid]&&S.logs[x.uid].pseudo)||'Athlète'),h('small',{class:'act-at'},x.uid===S.uid?'à jour':actAt(x.at))),h('em',{},nfr(x.steps)+' pas')))),
-    h('p',{class:'act-gh'},cr.n+' athlète'+(cr.n>1?'s':'')+' ont relié '+hkN()+' aujourd’hui. Les pas de chacun se mettent à jour quand il ouvre Box Score.')));
+  const box=h('div',{class:'act-goal'});ov.append(box);
+  const cfg=swCfg();
+  if(!S._swTab)S._swTab=new Date().getHours()<12?'noon':'day';
+  const paint=()=>{
+    const k=cfg.on?S._swTab:'day',list=(cfg.on?swList(k):null)||cr.list,early=new Date().getHours()<12;
+    const rew=cfg[k],today=todayStr(),W=(S.stepsWin&&S.stepsWin.days)||{};
+    /* derniers résultats : avant midi d'aujourd'hui (après 12 h) sinon d'hier ; journée d'hier */
+    const rd=k==='noon'?(W[today]&&W[today].noon?today:addDays(today,-1)):addDays(today,-1);
+    const res=W[rd]&&Array.isArray(W[rd][k])?W[rd][k]:null;
+    const pend=swPending();
+    box.replaceChildren(
+      h('div',{class:'ov-h'},h('span',{class:'ov-t'},'Pas du jour · communauté'),h('button',{type:'button',class:'ov-x','aria-label':'Fermer',onclick:close},'✕')),
+      cfg.on?h('div',{class:'sw-tabs',role:'tablist'},
+        h('button',{type:'button',role:'tab',class:k==='noon'?'on':'','aria-selected':String(k==='noon'),onclick:()=>{S._swTab='noon';paint();}},'☀️ Avant midi'),
+        h('button',{type:'button',role:'tab',class:k==='day'?'on':'','aria-selected':String(k==='day'),onclick:()=>{S._swTab='day';paint();}},'🌙 Journée')):null,
+      cfg.on?h('div',{class:'sw-exp'},
+        h('b',{},k==='noon'?'Défi des pas avant midi':'Défi des pas de la journée'),
+        h('p',{},k==='noon'?'Fais le plus de pas entre minuit et midi. Le classement est arrêté à midi : ouvre Box Score le matin pour mettre tes pas à jour (rappel à 11 h).'
+          :'Fais le plus de pas sur toute la journée. Ouvre Box Score le soir pour mettre tes pas à jour (rappel à 20 h). Le classement est arrêté le lendemain matin.'),
+        h('div',{class:'sw-rew'},[0,1,2].filter(i=>rew[i]>0).map(i=>h('span',{},swMed(i+1)+' '+swTours(rew[i])))),
+        k==='noon'&&!early?h('span',{class:'sw-st'},'⏱️ Classement arrêté à midi'):null,
+        res&&res.length?h('p',{class:'sw-res'},'Résultat '+(rd===today?'de ce matin':'d’hier')+' : '+res.map((x,i)=>swMed(i+1)+' '+swName(x.uid)+' ('+nfr(Number(x.steps)||0)+')').join(' · ')):null):null,
+      pend.length?h('div',{class:'sw-claim'},pend.map(p=>h('button',{type:'button',class:'btn primary story-go',onclick:()=>{close();swSpin(p,()=>render());}},
+        '🎡 '+swMed(p.rank)+' '+(p.k==='noon'?'Avant midi':'Journée')+' ('+swWhen(p.d)+') : '+swTours(p.left)))):null,
+      h('ol',{class:'act-rank'},list.slice(0,20).map((x,i)=>h('li',{class:(x.uid===S.uid?'me':'')+(cfg.on&&i<3?' sw-pod':'')},h('b',{},cfg.on&&i<3?swMed(i+1):String(i+1)),
+        h('span',{},swName(x.uid),h('small',{class:'act-at'},x.uid===S.uid?'à jour':actAt(x.at))),h('em',{},nfr(x.steps)+' pas')))),
+      h('p',{class:'act-gh'},cr.n+' athlète'+(cr.n>1?'s':'')+' ont relié '+hkN()+' aujourd’hui. Les pas de chacun se mettent à jour quand il ouvre Box Score.'));
+  };
+  paint();
   document.body.append(ov);
 }
 /* panneau « Mon activité du jour » : 2e bandeau du fil (design de la maquette) */
@@ -10261,7 +10399,8 @@ function hkPanel(){
   const ins=h('div',{class:'act-ins'},
     h('div',{class:'act-card act-i'},ACT_IMG('flame'),h('div',{},h('b',{},i1v),h('span',{},i1t)),h('span',{class:'act-up'+(up?'':' down')},ACT_IMG('up'))),
     h('button',{type:'button',class:'act-card act-i',onclick:actCommSheet,disabled:!cr},ACT_IMG('star'),
-      h('div',{},h('b',{},cr?(cr.n<2?'Seul(e)':'Top '+cr.rank):'Top —'),h('span',{},cr&&cr.n<2?'aujourd’hui':'de la communauté')),h('span',{class:'act-chev','aria-hidden':'true'},'›')));
+      h('div',{},h('b',{},cr?(cr.n<2?'Seul(e)':'Top '+cr.rank):'Top —'),h('span',{},cr&&cr.n<2?'aujourd’hui':'de la communauté')),h('span',{class:'act-chev','aria-hidden':'true'},'›'),
+      swPending().length?h('span',{class:'sw-dot','aria-label':'Tours de roue à récupérer'},'🎡'):null));
   /* bandeau d'encouragement */
   const pc=Math.round(pS*100);
   const chT=chBanTexts();
@@ -20505,6 +20644,7 @@ const BLINK_MS=3000;
 function blinkEl(el){const ms=Date.now()-(S._bt||0);if(ms<BLINK_MS){el.classList.add('need-blink');el.style.animationDelay='-'+ms+'ms';}return el;}
 const blinkIf=(c,el)=>c?blinkEl(el):el;
 function menuDot(){const a=annActive();return !!(pendCount()>0||(a&&!annIsSeen(a))||dmUnread()||recapDot()||notifDotOn()||unusualAll().length>0||!rulesSeen()||!healthSeen()||profDot()||bugDot());}
+const ICO_TUTO='<svg '+SVGA+'><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>';
 const ICO_ADS='<svg '+SVGA+'><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 /* choix de publicité (message de consentement Google) : visible seulement dans l'appli mobile, quand les pubs sont actives */
 const adPrefsOn=()=>{try{return !!(window.Ads&&Ads.hasPrivacyOptions&&Ads.hasPrivacyOptions());}catch(e){return false;}};
@@ -20517,6 +20657,7 @@ function drawerItems(){
   out.push({id:'rules',label:'Règlement',ico:ICO_RULES,dot:!rulesSeen(),cur:S.tab==='rules',fn:()=>{rulesMark();S.rulesI=0;go('rules');}});
   out.push({id:'health',label:'Santé et sécurité',ico:ICO_HEALTH,dot:!healthSeen(),cur:S.tab==='health',fn:()=>{healthMark();S.healthI=0;go('health');}});
   out.push({id:'bug',label:'Signaler un bug',ico:ICO_BUG,dot:bugDot(),cur:S.tab==='bug',fn:()=>{S.bugFrom=S.tab;S.bugPv=S.profView;S.bugMsg='';S.bugTab=null;bugMarkSeen();go('bug');if(S.owner)loadBugs();}});
+  out.push({id:'tuto',label:'Refaire le tutoriel',ico:ICO_TUTO,dot:!tutoDone()&&!tuPend(),cur:false,fn:()=>{if(S.tu)return;tuStart();}});
   out.push({id:'moves',label:'Apprentissage des mouvements',ico:ICO_MOVES,cur:S.tab==='moves',fn:()=>go('moves')});
   if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))out.push({id:'share',label:'Partager l’appli',ico:ICO_PHONE,cur:S.tab==='share',fn:()=>go('share')}); /* lien web et QR code : inutiles (et refusés par les stores) dans l'appli native */
   if(adPrefsOn())out.push({id:'adprefs',label:'Préférences publicitaires',ico:ICO_ADS,cur:false,fn:async()=>{try{await Ads.showPrivacyOptions();}catch(e){toast('Préférences indisponibles pour le moment.',true);}}});
@@ -21991,6 +22132,8 @@ function tourLayout(fresh){
 function steps2dots(n,i){return Array.from({length:n},(_,k)=>h('i',{class:k===i?'on':''}));}
 
 /* ======================================================================
+   2026-11-30.2 : défis des pas (Top de la communauté) : « avant midi » et « journée », podium récompensé en tours de roue gratuits (3 / 2 / 1, réglables dans Coach › Défis), classement figé par le script de notifications (config/stepsWin), rappels à 11 h et 20 h, rappel du bonus quotidien à 16 h
+   2026-11-30.1 : tuto : écran d'accueil qui annonce la récompense (1 point dans la barre d'XP = premiers avatars débloqués + 50 coins), confirmation avant de passer le tuto, barre de progression, « Refaire le tutoriel » dans le menu (récompense toujours disponible tant qu'elle n'est pas récupérée)
    2026-11-27.11 : première connexion : pseudo par défaut (« Athlète1234 », bandeau « Modifie ton pseudo »), tuto lancé tout de suite ; bonus quotidien, résumé de la semaine, cérémonie, récompenses, annonces, jokers bloqués tant que le tuto n'est pas fini
    2026-11-27.10 : tuto lancé juste après la connexion, avant le pseudo et la date de naissance (inscription e-mail : e-mail + mot de passe seulement) ; pseudo puis prévention demandés après le tuto ; point et 50 coins du tuto crédités dès que le pseudo existe
    2026-11-27.8 : rareté Ultra (600 coins) ; roue 50=4 %, 20=8 %, 10=13 %, 2=30 %, 1=40 %, relance 5 % ; « Déguisements » → « Costumes » ; tenue de Noël (Mike, Blondie) offerte pour une séance du 12 au 25 décembre, bonnet de Noël pour une séance du 1er au 11 décembre
@@ -22235,7 +22378,7 @@ function chBanTexts(){
 /* ---------- coach › Défis de la semaine ---------- */
 function chalCoach(){
   const el=h('div',{class:'stack'}),live=chCfg(),cur=chMon(),nxt=addDays(cur,7);
-  if(!S.chDraft)S.chDraft=JSON.parse(JSON.stringify({pool:live.pool,quotas:live.quotas,weeks:live.weeks,bonus:live.bonus,bonusX2:live.bonusX2}));
+  if(!S.chDraft)S.chDraft=JSON.parse(JSON.stringify({pool:live.pool,quotas:live.quotas,weeks:live.weeks,bonus:live.bonus,bonusX2:live.bonusX2,steps:swCfg()}));
   const d=S.chDraft;d.weeks=d.weeks||{};
   const catName={sport:'Défi sportif',pub:'Défi pub',comm:'Défi communauté'};
   const kindOpts=Object.entries(CH_KINDS).map(([k,v])=>[k,catName[v.cat]+' · '+v.l]);
@@ -22246,6 +22389,9 @@ function chalCoach(){
     if(pool.some(c=>c.kind==='run_pace'&&!c.m)){toast('Indique le temps maximum du défi « distance en temps max ».',true);return;}
     const bn=Number(String(d.bonus??'').replace(',','.'));
     const out={pool,quotas:{},weeks:{},bonus:Number.isFinite(bn)&&bn>=0?Math.min(500,Math.round(bn)):20,bonusX2:d.bonusX2!==false,at:new Date().toISOString()};
+    {const sp=d.steps||swCfg(),t=a=>[0,1,2].map(i=>{const v=Math.round(Number(String((a||[])[i]??'').replace(',','.')));return Number.isFinite(v)&&v>=0?Math.min(10,v):SW_DEF[i];});
+      out.steps={on:sp.on===true,noon:t(sp.noon),day:t(sp.day)};
+      if(out.steps.on)out.steps.since=swCfg().since||todayStr(); /* 1er jour des défis : le script ne fige aucun classement avant */} /* défis des pas : tours de roue du 1er, 2e et 3e */
     CH_CATS.forEach(([k])=>{out.quotas[k]=Math.max(0,Math.min(6,Math.round(Number(d.quotas[k])||0)));});
     /* semaine en cours et semaine suivante figées : modifier le panel ne change pas les défis déjà en cours */
     for(const m of [cur,nxt])out.weeks[m]=(Array.isArray(d.weeks[m])?d.weeks[m]:chIds(m,live)).filter(id=>pool.some(c=>c.id===id));
@@ -22296,6 +22442,14 @@ function chalCoach(){
       h('div',{class:'row',style:'gap:14px;align-items:center;flex-wrap:wrap'},
         h('label',{class:'chc-f'},h('span',{},'Coins du bonus'),h('input',{type:'text',inputmode:'numeric',id:'ch-bonus',value:String(d.bonus??20),style:'width:80px',oninput:e=>{d.bonus=e.target.value;}})),
         h('label',{class:'row',style:'gap:6px;align-items:center'},h('input',{type:'checkbox',id:'ch-bonus-x2',checked:d.bonusX2!==false,onchange:e=>{d.bonusX2=e.target.checked;}}),h('span',{},'Doublable avec une pub')))),
+    (()=>{const sp=d.steps=d.steps||swCfg();
+      const row=(k,lab)=>h('div',{class:'stack',style:'gap:6px'},h('b',{},lab),
+        h('div',{class:'row',style:'gap:10px;flex-wrap:wrap'},[0,1,2].map(i=>h('label',{class:'chc-f'},h('span',{},swMed(i+1)+' tours de roue'),
+          h('input',{type:'text',inputmode:'numeric',id:'sw-'+k+'-'+(i+1),value:String(sp[k][i]),style:'width:70px',oninput:e=>{sp[k][i]=e.target.value;}})))));
+      return h('section',{class:'card stack'},h('h2',{class:'h2'},'👟 Défis des pas (Top de la communauté)'),
+        h('p',{class:'hint'},'Tous les jours, pour les athlètes qui ont relié Apple Santé ou Health Connect : « avant midi » (pas de minuit à midi, classement arrêté à midi) et « journée » (pas de toute la journée, classement arrêté le lendemain à 7 h). Le podium gagne des tours de roue gratuits (0 = rien pour cette place), à récupérer dans « Top de la communauté » pendant 7 jours. Rappels envoyés à 11 h et à 20 h. Le montant est celui enregistré au moment où le classement est arrêté. À activer quand la mise à jour de l’appli est en ligne (iOS et Android) : sans elle, les gagnants ne pourraient pas récupérer leurs tours.'),
+        h('label',{class:'row',style:'gap:6px;align-items:center'},h('input',{type:'checkbox',id:'sw-on',checked:sp.on===true,onchange:e=>{sp.on=e.target.checked;}}),h('span',{},'Défis des pas activés')),
+        row('noon','☀️ Avant midi'),row('day','🌙 Journée'));})(),
     poolSec,
     h('div',{class:'pubbar'},h('button',{type:'button',class:'btn primary',id:'chal-save',onclick:save},'Enregistrer les défis'),
       h('button',{type:'button',class:'btn',onclick:()=>{S.chDraft=null;render();}},'Annuler les modifications')));
@@ -22430,7 +22584,8 @@ function tuCards(el,t){
 }
 function tuStart(){
   if(S.tu||!S.uid)return;
-  S.tu={ph:'s',k:0,intro:false,lv:null};
+  S.tu={ph:'s',k:0,intro:false,lv:null,hi:false,cf:false,mx:0,re:tutoDone()||!!tuPend()};
+  closeDrawer(true);S.tab='today';S.profView=null;
   S.wods[TU_D]=tuWod();
   S.carDate=TU_D;S.viewDate=null;S.entry=null;S.redo=null;S.tip=null;
   render();tuGOn();
@@ -22459,11 +22614,14 @@ async function tuSubmit(w){
   S.entry=null;try{keptSet(TU_D,null);}catch(e){}try{sesClear(TU_D);}catch(e){}
   S.tu.ph='r';delete S.wods[TU_D];S.viewDate=null;S.carDate=null;
   render();window.scrollTo(0,0);
+  let won=false;
   if(!tutoDone()&&!tuPend()){
+    won=true;
     if(needPseudo())tuPendSet(todayStr()); /* pas encore de pseudo : le point et les 50 coins sont crédités dès qu'il est choisi */
-    else{try{await adCoinAdd({['tu:'+todayStr()]:50},'Première séance : +1 point au classement et +50 coins !');}catch(e){}try{updateCoinChip();}catch(e){}}
+    else{try{await adCoinAdd({['tu:'+todayStr()]:50},'Première séance : +1 point dans ta barre d’XP (premiers avatars débloqués) et +50 coins !');}catch(e){}try{updateCoinChip();}catch(e){}}
   }
-  try{await coinWin(50,null,null);}catch(e){}
+  if(won){try{await coinWin(50,null,null);}catch(e){}}
+  else toast('Récompense du tuto déjà récupérée : bravo pour la révision !');
   if(!S.tu)return;
   S.tu.ph='a';S.tu.k=0;go('today');
 }
@@ -22472,6 +22630,8 @@ const tuReps=()=>S.tu&&Number.isInteger(S.tu.lv)?TU_LV[S.tu.lv][1]:'reps';
 /* étape du guide d'après l'état de l'appli (null = guide masqué, tous les appuis passent) */
 function tuStep(){
   const T=S.tu;if(!T||T.ph==='r')return null;
+  if(T.cf)return {key:'cf',glow:[],allow:[],confirm:true,title:'Passer le tutoriel ?',text:'Tu vas rater ta récompense : 1 point dans ta barre d’XP (tes premiers avatars débloqués) et 50 coins. Tu pourras refaire le tutoriel plus tard depuis le menu.'};
+  if(!T.hi)return {key:'hi',glow:[],allow:[],hello:true,title:T.re?'On refait un tour ?':'Bienvenue dans la box !',text:T.re?'Refais ta première séance et la visite guidée. Ta récompense a déjà été récupérée.':'Fais ta première séance guidée (moins de 5 minutes) et gagne :',next:'C’est parti !',run:()=>{T.hi=true;}};
   const q=s=>document.querySelector(s);
   if(q('.reward-pop,#sx-xov,#un-ov'))return null; /* fenêtre ouverte (coins, explication…) : on laisse faire */
   if(T.ph==='s'){
@@ -22576,13 +22736,43 @@ function tuTick(){
   TUG.sig=sig;TUG.key=st.key;
   tuDraw(st,r,fresh);
 }
+const TU_ORD=['tab','card','intro','lv','go','tm-prep','tm-run','tm-done','ent-lv','ent-ok','lvc','a0','a1','a2','a3','a4','a5','a6','a7','a8'];
+function tuProg(st){
+  const T=S.tu;if(!T)return 0;
+  let k=st.key.replace(/^go\d$/,'go').replace(/^a0t$/,'a0');
+  let i=TU_ORD.indexOf(k);
+  if(i>=0&&i+1>T.mx)T.mx=i+1;
+  return T.mx;
+}
+/* « Passer » : confirmation tant que la récompense n'est pas gagnée (séance pas encore validée) */
+function tuSkip(){
+  const T=S.tu;if(!T)return;
+  if(T.ph==='s'&&!T.re&&!T.cf){T.cf=true;TUG.sig='';tuTick();return;}
+  tuEnd(T.ph==='a');
+}
 function tuDraw(st,r,fresh){
   const T=TUG.el,vw=window.innerWidth,vh=window.innerHeight;
-  const bub=h('div',{class:'tug-b'+(fresh?' in':''),role:'dialog','aria-modal':'true','aria-label':'Tutoriel'},
-    h('p',{class:'eb'},S.tu&&S.tu.ph==='a'?'Visite guidée':'Ta première séance'),
-    h('h3',{},st.title),h('p',{class:'tx'},st.text),
-    st.next?h('button',{type:'button',class:'btn primary nx',onclick:e=>{e.stopPropagation();if(st.run)st.run();TUG.sig='';tuTick();}},st.next):null,
-    st.busy?null:h('button',{type:'button',class:'sk',onclick:e=>{e.stopPropagation();tuEnd(!!(S.tu&&S.tu.ph==='a'));}},'Passer le tutoriel'));
+  const redraw=()=>{TUG.sig='';tuTick();};
+  const tu=S.tu||{};
+  let body;
+  if(st.confirm){
+    body=[h('h3',{},st.title),h('p',{class:'tx'},st.text),
+      h('div',{class:'cf'},
+        h('button',{type:'button',class:'btn',onclick:e=>{e.stopPropagation();tuEnd(false);}},'Passer quand même'),
+        h('button',{type:'button',class:'btn primary',onclick:e=>{e.stopPropagation();if(S.tu)S.tu.cf=false;redraw();}},'Continuer'))];
+  }else{
+    const n=st.hello?0:tuProg(st),N=TU_ORD.length;
+    body=[
+      h('p',{class:'eb'},st.hello?'Tutoriel':(tu.ph==='a'?'Visite guidée':'Ta première séance')),
+      st.hello?null:h('div',{class:'tup','aria-label':'Étape '+n+' sur '+N},h('i',{},(()=>{const b=h('b');b.style.width=Math.round(100*n/N)+'%';return b;})()),h('span',{},n+'/'+N)),
+      h('h3',{},st.title),h('p',{class:'tx'},st.text),
+      st.hello?h('div',{class:'rw'+(tu.re?' got':'')},
+        h('div',{},h('b',{},'⚡'),h('span',{},'1 point dans ta barre d’XP : tes premiers avatars débloqués')),
+        h('div',{},h('b',{},'🪙'),h('span',{},'50 coins à dépenser dans le Shop'))):null,
+      st.next?h('button',{type:'button',class:'btn primary nx',onclick:e=>{e.stopPropagation();if(st.run)st.run();redraw();}},st.next):null,
+      st.busy?null:h('button',{type:'button',class:'sk',onclick:e=>{e.stopPropagation();tuSkip();}},'Passer le tutoriel')];
+  }
+  const bub=h('div',{class:'tug-b'+(fresh?' in':''),role:'dialog','aria-modal':'true','aria-label':'Tutoriel'},...body);
   const bw=Math.min(340,vw-32);bub.style.width=bw+'px';
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   T.replaceChildren(svg,bub);
@@ -22800,6 +22990,7 @@ function startFirebase(){
     /* message du coach : si les règles ne sont pas publiées, on ignore l'erreur */
     unsubs.push(S.db.doc('config/features').onSnapshot(sn=>{S.feat=sn.exists?sn.data():null;scheduleRender();},()=>{}));
     unsubs.push(S.db.doc('config/challenges').onSnapshot(sn=>{S.chCfg=sn.exists?sn.data():null;scheduleRender();},()=>{})); /* défis de la semaine */
+    unsubs.push(S.db.doc('config/stepsWin').onSnapshot(sn=>{S.stepsWin=sn.exists?sn.data():null;scheduleRender();},()=>{})); /* défis des pas : classements figés par le script de notifications */
     unsubs.push(S.db.doc('config/announcement').onSnapshot(sn=>{S.ann=sn.exists?sn.data():null;S.annLoaded=true;scheduleRender();},()=>{S.annLoaded=true;scheduleRender();}));
     /* échauffement guidé : si les règles ne sont pas publiées, l'appli utilise la version intégrée et ne tente aucune écriture */
     unsubs.push(S.db.doc('config/subs').onSnapshot(sn=>{const d=sn.exists?sn.data():null;S.subBank=(d&&Array.isArray(d.items))?d:null;scheduleRender();},()=>{})); /* banque de remplacements : si les règles ne sont pas publiées, on garde les anciens */
