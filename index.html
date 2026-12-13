@@ -157,6 +157,8 @@
     setTimeout(function(){p.scrollIntoView({behavior:'smooth',block:'start'});},60);
   }
   btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.target);});});
+  // 2026-12-13 : lien direct vers une partie (#p-android depuis la page du défi, #p-ios)
+  if(location.hash==='#p-android'||location.hash==='#p-ios')show(location.hash.slice(1));
 
   // Repère le téléphone pour suggérer le bon choix (sans ouvrir automatiquement)
   var ua=navigator.userAgent||'';
