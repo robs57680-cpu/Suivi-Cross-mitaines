@@ -50,13 +50,6 @@
   .btn.white{background:#fff;color:#000}
   .btn.green{background:var(--android);color:#062b17}
   .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
-  ol.steps{list-style:none;counter-reset:s;margin-top:16px}
-  ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 46px;border-left:2px solid var(--line);margin-left:15px}
-  ol.steps li:last-child{border-left-color:transparent;padding-bottom:0}
-  ol.steps li::before{content:counter(s);position:absolute;left:-16px;top:-2px;width:30px;height:30px;border-radius:50%;
-    background:var(--android);color:#062b17;font-weight:900;display:grid;place-items:center;font-size:15px}
-  ol.steps h3{font-size:16px;font-weight:800;margin-bottom:4px;padding-top:3px}
-  ol.steps p{font-size:14px}
   .tip{margin-top:18px;background:rgba(61,220,132,.08);border:1px solid rgba(61,220,132,.3);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;color:#cfeedd}
   .tip.orange{background:rgba(255,176,31,.08);border-color:rgba(255,176,31,.3);color:#f3e2c0}
   footer{text-align:center;color:#6c6c7a;font-size:12px;margin-top:30px;line-height:1.6}
@@ -105,30 +98,12 @@
   <!-- Android -->
   <section class="panel" id="p-android">
     <h2>Sur Android</h2>
-    <p>L'appli est en phase de test sur Google Play. Pour l'installer, il faut d'abord rejoindre les testeurs : 3 étapes, 2 minutes.</p>
-
-    <ol class="steps">
-      <li>
-        <h3>Rejoins le groupe des testeurs</h3>
-        <p>Ouvre le lien et appuie sur « Rejoindre le groupe ». Utilise <b>le même compte Google que sur ton téléphone</b> (celui du Play Store).</p>
-        <a class="btn ghost" href="https://groups.google.com/g/box-score-testeurs" target="_blank" rel="noopener">Rejoindre le groupe</a>
-      </li>
-      <li>
-        <h3>Deviens testeur</h3>
-        <p>Ouvre ce lien et appuie sur « Devenir testeur ». Si le bouton n'apparaît pas tout de suite, attends une minute et recharge la page.</p>
-        <a class="btn ghost" href="https://play.google.com/apps/testing/fr.robinpiraino.crossmitaines" target="_blank" rel="noopener">Devenir testeur</a>
-      </li>
-      <li>
-        <h3>Installe l'appli</h3>
-        <p>Télécharge Box Score sur Google Play, ouvre-la et connecte-toi avec ton compte habituel.</p>
-        <a class="btn green" href="https://play.google.com/store/apps/details?id=fr.robinpiraino.crossmitaines" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="#062b17" aria-hidden="true"><path d="M3.6 1.8l10.4 10.2L3.6 22.2a1.4 1.4 0 01-.6-1.2V3c0-.5.2-.9.6-1.2zm11.5 11.3l2.7 2.7-11.6 6.6 8.9-9.3zm0-2.2L6.2 1.6l11.6 6.6-2.7 2.7zm3.9-1.9l2.9 1.7c.9.5.9 1.8 0 2.3l-2.9 1.7-3-3 3-2.7z"/></svg>
-          Installer depuis Google Play
-        </a>
-      </li>
-    </ol>
-
-    <div class="tip">💚 Merci ! Garde l'appli installée au moins 14 jours : c'est ce qui permet à Box Score de sortir officiellement pour tout le monde sur Android. Quand la version officielle sortira, ton appli se mettra à jour toute seule.</div>
+    <p>Box Score est disponible sur Google Play. Un clic et c'est installé.</p>
+    <a class="btn green" href="https://play.google.com/store/apps/details?id=fr.robinpiraino.crossmitaines" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="#062b17" aria-hidden="true"><path d="M3.6 1.8l10.4 10.2L3.6 22.2a1.4 1.4 0 01-.6-1.2V3c0-.5.2-.9.6-1.2zm11.5 11.3l2.7 2.7-11.6 6.6 8.9-9.3zm0-2.2L6.2 1.6l11.6 6.6-2.7 2.7zm3.9-1.9l2.9 1.7c.9.5.9 1.8 0 2.3l-2.9 1.7-3-3 3-2.7z"/></svg>
+      Installer depuis Google Play
+    </a>
+    <div class="tip">Une fois installée, ouvre Box Score et connecte-toi avec ton compte habituel : toutes tes données sont déjà là.</div>
   </section>
 
   <footer>
